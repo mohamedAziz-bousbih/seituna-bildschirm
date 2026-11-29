@@ -2,7 +2,7 @@ name: MAWAQIT-Gebetszeiten holen
 
 on:
   schedule:
-    - cron: "23 1 * * *"   # every night, 01:23 UTC (02:23 in winter, 03:23 in summer)
+    - cron: "*/10 * * * *" # every 10 minutes (GitHub may start a run a few minutes late or skip one when busy)
   workflow_dispatch:        # "Run workflow" button for a manual run
 
 permissions:
@@ -37,5 +37,6 @@ jobs:
             echo "Keine Änderung."
           else
             git commit -m "MAWAQIT-Gebetszeiten aktualisiert"
+            git pull --rebase origin "${GITHUB_REF_NAME}"   # someone may have pushed in the meantime
             git push
           fi
