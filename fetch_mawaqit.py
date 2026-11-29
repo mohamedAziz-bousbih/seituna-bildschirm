@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Fetch the mosque's prayer times from its public MAWAQIT page and save them as prayer-times.json.
 
-Runs every night on GitHub Actions (see .github/workflows/mawaqit.yml). Python standard library only.
+Runs every 10 minutes on GitHub Actions (see .github/workflows/mawaqit.yml). Python standard library only.
+The file is only rewritten when MAWAQIT really changed something, plus once a day to renew the "Stand"
+date, so the repository does not get a commit every 10 minutes.
 
 The public mosque page contains the mosque's whole setup as JSON ("confData"): the calendar of the
 year, the iqama times, the Jumu'a times. This is the same data the volunteer tools read.
@@ -16,6 +18,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 OUT = os.environ.get("MAWAQIT_OUT", "prayer-times.json")
@@ -25,8 +28,16 @@ HHMM = re.compile(r"^\d{1,2}:\d{2}$")
 IQAMA = re.compile(r"^(\+?\d{1,3}|\d{1,2}:\d{2})$")
 
 
-def fail(msg: str) -> None:
+def fail(msg: str, temporary: bool = False) -> None:
+    """Stop without touching prayer-times.json.
+
+    temporary (MAWAQIT not reachable): only a warning, the next run 10 minutes later tries again.
+    Otherwise (MAWAQIT changed its page): the run fails so GitHub sends an e-mail, but only the run in
+    the first 10 minutes of each hour, so a lasting problem means one e-mail per hour, not six."""
     print(f"FEHLER: {msg}\nprayer-times.json wurde NICHT verändert.", file=sys.stderr)
+    if temporary or dt.datetime.now(dt.timezone.utc).minute >= 10:
+        print(f"::warning::{msg}")
+        sys.exit(0)
     sys.exit(1)
 
 
@@ -38,8 +49,10 @@ def fetch(slug: str) -> dict:
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             html = r.read().decode("utf-8", "replace")
-    except Exception as e:  # network, 404, Cloudflare block …
-        fail(f"MAWAQIT-Seite nicht erreichbar ({url}): {e}")
+    except urllib.error.HTTPError as e:  # 404 = wrong address (real problem); 429/5xx = MAWAQIT busy
+        fail(f"MAWAQIT-Seite antwortet mit {e.code} ({url})", temporary=e.code == 429 or e.code >= 500)
+    except Exception as e:  # network down, timeout …
+        fail(f"MAWAQIT-Seite nicht erreichbar ({url}): {e}", temporary=True)
     m = re.search(r"(?:var|let|const)\s+confData\s*=\s*", html)
     if not m:
         fail("confData nicht auf der Seite gefunden – MAWAQIT hat die Seite wohl geändert.")
@@ -83,6 +96,18 @@ def main() -> None:
 
     today = dt.date.today()
     row = d["calendar"][today.month - 1].get(str(today.day))
+
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = None
+    same = old is not None and {k: v for k, v in old.items() if k != "fetchedAt"} == \
+        {k: v for k, v in out.items() if k != "fetchedAt"}
+    if same and str(old.get("fetchedAt", ""))[:10] == out["fetchedAt"][:10]:
+        print(f"Keine Änderung bei MAWAQIT (heute {row}, Jumu'a {out['jumua']} {out['jumua2'] or ''}). "
+              f"{OUT} bleibt, der Stand wird einmal pro Tag erneuert.")
+        return
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

@@ -5,10 +5,14 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 
 ## So funktioniert es
 
-1. **Jede Nacht** startet GitHub das Skript `fetch_mawaqit.py`. Es liest die öffentliche MAWAQIT-Seite der Moschee
+1. **Alle 10 Minuten** startet GitHub das Skript `fetch_mawaqit.py`. Es liest die öffentliche MAWAQIT-Seite der Moschee
    und speichert den **ganzen Jahreskalender** (Adhan, Iqama, Jumu'a) als `prayer-times.json`.
-2. **Der Bildschirm** liest `prayer-times.json`, alle 3 Stunden neu, und behält eine Kopie im Browser.
-3. Wenn etwas ausfällt:
+   Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag für das „Stand“-Datum.
+2. **Der Bildschirm** liest `prayer-times.json` alle 2 Minuten neu und behält eine Kopie im Browser.
+   Auch die Freitagspredigten im Programm nehmen ihre Uhrzeit aus MAWAQIT (Jumu'a 1 und 2), nicht aus `index.html`.
+3. **Neue Version der Seite** (z. B. ein geändertes Programm): der Bildschirm prüft alle 10 Minuten und lädt sich
+   dann selbst neu. Niemand muss am Stick etwas drücken.
+4. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
    - Unter den Gebetszeiten steht immer klein, woher die Zeiten gerade kommen und von wann sie sind.
@@ -29,18 +33,33 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 5. **Prüfen:** Unter den Gebetszeiten steht „Gebetszeiten: MAWAQIT · Stand …“ und die Zeiten stimmen mit der
    MAWAQIT-App überein.
 
+## Sofort übernehmen
+
+Nach einer Änderung in der MAWAQIT-App nicht warten: *Actions → „MAWAQIT-Gebetszeiten holen“ → Run workflow.*
+Nach etwa 1–2 Minuten zeigt der Bildschirm die neuen Zeiten. Ohne Knopfdruck dauert es meist 10–15 Minuten,
+an Tagen, an denen GitHub stark ausgelastet ist, auch länger.
+
+## Android-Stick
+
+Eine Kiosk-Browser-App (z. B. Fully Kiosk Browser) installieren, als Startseite `https://<name>.github.io/<repo>/`
+eintragen, „beim Einschalten starten“ und „Bildschirm anlassen“ aktivieren. Mehr ist nicht nötig: Zeiten und neue
+Versionen kommen von selbst.
+
 ## Wenn es einmal nicht klappt
 
-- GitHub schickt bei einem fehlgeschlagenen Lauf eine E-Mail. Das alte `prayer-times.json` bleibt dann unverändert,
-  der Bildschirm läuft mit dem Jahreskalender weiter. Nur Änderungen, die der Imam danach in MAWAQIT macht,
-  kommen nicht an.
+- Ist MAWAQIT kurz nicht erreichbar, gibt es nur eine Warnung im Lauf, 10 Minuten später wird es erneut versucht.
+- Hat MAWAQIT seine Seite umgebaut, schlägt der Lauf fehl und GitHub schickt eine E-Mail (höchstens eine pro Stunde).
+  Das alte `prayer-times.json` bleibt dann unverändert, der Bildschirm läuft mit dem Jahreskalender weiter.
+  Nur Änderungen, die der Imam danach in MAWAQIT macht, kommen nicht an.
 - „confData nicht gefunden“ heißt: MAWAQIT hat seine Seite umgebaut. Dann muss das Skript angepasst werden.
-- Bei öffentlichen Repositories pausiert GitHub zeitgesteuerte Läufe nach 60 Tagen ohne Aktivität. Dann unter
+- Bei öffentlichen Repositories pausiert GitHub zeitgesteuerte Läufe nach 60 Tagen ohne Aktivität (der tägliche „Stand“-Eintrag verhindert das normalerweise). Dann unter
   *Actions* den Workflow wieder aktivieren.
 
 ## Programm ändern
 
 In `index.html` nach `const DAYS` suchen. Dort stehen die Kurse pro Tag, darunter `const INFOS` für die linke Spalte.
+Die Freitagspredigten haben `jumua:0` bzw. `jumua:1`: ihre Uhrzeit kommt aus MAWAQIT, die Zahl bei `at:` ist nur
+ein Notbehelf, solange noch nie Daten geladen wurden.
 
 ## Hinweis
 

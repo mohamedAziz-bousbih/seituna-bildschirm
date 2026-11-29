@@ -341,8 +341,8 @@ const DAYS = { // JS getDay(): 0 = Sonntag … 6 = Samstag
   ]},
   5:{de:'Freitag', ar:'الجمعة', short:'Fr', items:[
     {dir:'rtl', t:'جلسة تلاوة سورة الكهف', after:'fajr'},
-    {dir:'rtl', t:'خطبة الجمعة الأولى', gloss:'1. Freitagspredigt', at:'12:00'},
-    {dir:'rtl', t:'خطبة الجمعة الثانية', gloss:'2. Freitagspredigt', at:'13:15'},
+    {dir:'rtl', t:'خطبة الجمعة الأولى', gloss:'1. Freitagspredigt', jumua:0, at:'12:00'},
+    {dir:'rtl', t:'خطبة الجمعة الثانية', gloss:'2. Freitagspredigt', jumua:1, at:'13:00'},
     {dir:'ltr', t:'Islamunterricht auf Deutsch', s:'Islamische Grundlagen · verschiedene Themen', slots:[['17:00','19:00']]},
     {dir:'ltr', t:'Seituna Paint & Create', s:'Malen & Kreativität · monatliches Treffen', slots:[['17:00','18:00']]},
   ]},
@@ -396,7 +396,7 @@ const ease = x => x<0?0:x>1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
 const clamp01 = x => Math.max(0,Math.min(1,x));
 
 /* ===================== PRAYER TIMES =====================
-   1st choice: prayer-times.json – the mosque's MAWAQIT year calendar, fetched every night by fetch_mawaqit.py
+   1st choice: prayer-times.json – the mosque's MAWAQIT year calendar, fetched every 10 minutes by fetch_mawaqit.py
    2nd choice: the last good copy saved in this browser (works offline)
    3rd choice: calculated with a formula (never an empty screen)                                          */
 const TIMES_URL = Q.get('times') || 'prayer-times.json';
@@ -469,7 +469,27 @@ function sourceNote(){
 let PT, TODAY, ORDER, TODAY_ITEMS;
 const sortItems = arr => arr.map((it,i)=>({it,i,r:itemRange(it)}))
   .sort((a,b)=>((a.r?a.r[0]:1e9)-(b.r?b.r[0]:1e9))||(a.i-b.i)).map(x=>x.it);   // order by real start time (after-Maghrib moves with the seasons)
+// Friday sermons (jumua:0/1/2 in DAYS): the time comes from MAWAQIT (jumua, jumua2, jumua3), not from this file,
+// so a change in the MAWAQIT app reaches the programme too. 'at' is only used before MAWAQIT data was ever loaded.
+// If MAWAQIT has no such Jumu'a (e.g. the 2nd one is dropped), the item shows "time follows".
+function jumuaAt(i){
+  if (!MQ) return null;
+  let v = [MQ.jumua, MQ.jumua2, MQ.jumua3][i];
+  if (i === 0 && MQ.jumuaAsDuhr) {                      // first Jumu'a = Dhuhr of the coming Friday
+    const f = new Date(); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7));
+    const row = (MQ.calendar[f.getMonth()] || {})[String(f.getDate())];
+    v = row && (row.length === 7 ? row[3] : row[2]);
+  }
+  return hm(v) != null ? String(v).trim() : null;
+}
+function resolveAt(it){
+  if (it.jumua == null) return it;
+  const v = jumuaAt(it.jumua);
+  if (v) return {...it, at:v};
+  return MQ ? {...it, at:undefined, todo:true} : it;
+}
 function chipHTML(it, isRight){
+  it = resolveAt(it);
   if (it.todo) return `<div class="chip arc todo">الوقت يُعلن لاحقاً</div>`;
   if (it.after) return `<div class="chip arc">بعد صلاة ${PRAYERS.find(p=>p[0]===it.after)[1]}</div>`;
   if (it.at) return `<div class="chip num">${it.at}</div>`;
@@ -486,6 +506,7 @@ function subHTML(it){
   return '';
 }
 function itemRange(it){ // minutes [start,end] for now/next logic
+  it = resolveAt(it);
   if (it.todo) return null;
   if (it.after){ const p = PT.iq[it.after] + 5; return [p, p+(it.dur||60)]; }   // ~5 min after the iqama
   if (it.at){ const m = toMin(it.at); return [m, m+(it.dur||45)]; }
@@ -649,7 +670,28 @@ window.__ready = (async () => {
       requestAnimationFrame(loop);
     };
     loop();
-    setInterval(async () => { await loadMawaqit(); build(new Date()); OFFS = null; }, 3*60*60*1000);   // re-read the times every 3 h (no page reload: that would fail offline)
+    // re-read the times every 2 minutes; rebuild only when MAWAQIT really changed something (no page reload: that would fail offline)
+    const sigMQ = () => { if (!MQ) return ''; const { fetchedAt, checkedAt, source, ...rest } = MQ; return JSON.stringify(rest); };
+    setInterval(async () => {
+      const before = sigMQ();
+      await loadMawaqit();
+      if (sigMQ() !== before) { build(new Date()); OFFS = null; }
+      else document.getElementById('ptnote').textContent = sourceNote();
+    }, 2*60*1000);
+    // a new version of this page on the server (e.g. a programme change in DAYS): reload by itself.
+    // Only when the server really answered with a complete page, so being offline never shows an error page.
+    let pageNow = null;
+    const checkPage = async () => {
+      try {
+        const r = await fetch(location.pathname + '?v=' + Date.now(), {cache:'no-store'});
+        if (!r.ok) return;
+        const html = await r.text();
+        if (html.length < 10000 || !html.includes('window.__ready') || !html.trimEnd().endsWith('</html>')) return;
+        if (pageNow === null) pageNow = html;
+        else if (html !== pageNow) location.reload();
+      } catch(e) {}
+    };
+    checkPage(); setInterval(checkPage, 10*60*1000);
   }
   return true;
 })();
