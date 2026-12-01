@@ -612,8 +612,10 @@ function measure(){   // roll stops: top of each day; a day taller than the wind
     if (cards[i].offsetHeight > vis) OFFS.push({y:top(cards[i]) + cards[i].offsetHeight - vis, day:i}); }
   OFFS.endY = top(cards[K]);
 }
-// Friday: from each Jumu'a time (MAWAQIT jumua, jumua2, jumua3) the khutba screen stays for 45 minutes
-const KHUTBA_MIN = 45;
+// Friday: from each Jumu'a time (MAWAQIT jumua, jumua2, jumua3) the khutba screen stays for
+// 45 minutes (1st khutba), 40 minutes (2nd and later) – but always ends at least 1 minute before the Asr adhan
+const KHUTBA_MIN = [45, 40, 40];
+const KHUTBA_BEFORE_ASR = 1;
 function khutbaStarts(){
   if (TODAY !== 5) return [];
   if (PT.jumua && PT.jumua.length) return PT.jumua;                     // minutes, from MAWAQIT
@@ -621,7 +623,10 @@ function khutbaStarts(){
 }
 function khutbaPhase(nowMin){
   const st = khutbaStarts();
-  for (let i = 0; i < st.length; i++) if (nowMin >= st[i] && nowMin < st[i] + KHUTBA_MIN) return {i, s:st[i], e:st[i] + KHUTBA_MIN};
+  for (let i = 0; i < st.length; i++) {
+    const e = Math.min(st[i] + (KHUTBA_MIN[i] ?? KHUTBA_MIN[KHUTBA_MIN.length - 1]), PT.asr - KHUTBA_BEFORE_ASR);
+    if (e > st[i] && nowMin >= st[i] && nowMin < e) return {i, s:st[i], e};
+  }
   return null;
 }
 function render(t, now){

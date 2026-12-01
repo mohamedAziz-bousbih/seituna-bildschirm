@@ -13,9 +13,10 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
    Workflow „Version der Seite“ einen kurzen Fingerabdruck in `version.json`. Der Bildschirm liest nur diese winzige
    Datei alle 10 Minuten und lädt sich neu, wenn sie sich ändert. Niemand muss am Stick etwas drücken.
-4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT (Jumu'a 1 und 2) zeigt der Bildschirm 45 Minuten lang die
-   Khutba-Ansicht: alles steht still, Hinweise (kein Handy, keine Anrufe, nicht sprechen, nicht filmen) und der Hadith
-   zum Schweigen während der Predigt (Buchārī 934, Muslim 851). Die Dauer steht in `index.html` bei `KHUTBA_MIN`.
+4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT zeigt der Bildschirm die Khutba-Ansicht: 45 Minuten bei der 1., 40 Minuten
+   bei der 2. Khutba, aber immer spätestens 1 Minute vor dem Asr-Adhan zurück zum normalen Bildschirm. Alles steht still,
+   Hinweise (kein Handy, keine Anrufe, nicht sprechen, nicht filmen) und der Hadith zum Schweigen während der Predigt
+   (Buchārī 934, Muslim 851). Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
 5. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
