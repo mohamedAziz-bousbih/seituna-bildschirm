@@ -23,7 +23,10 @@ import urllib.request
 
 OUT = os.environ.get("MAWAQIT_OUT", "prayer-times.json")
 KEEP = ["name", "timezone", "calendar", "iqamaCalendar", "iqamaEnabled",
-        "jumua", "jumua2", "jumua3", "jumuaAsDuhr", "hijriAdjustment", "hijriDateForceTo30"]
+        "jumua", "jumua2", "jumua3", "jumuaAsDuhr", "hijriAdjustment", "hijriDateForceTo30",
+        # also kept, so the screen can follow them too: length of the Jumu'a screen (minutes), Eid prayers,
+        # and the flash message the mosque types in MAWAQIT for its own screens
+        "jumuaTimeout", "jumuaBlackScreenEnabled", "aidPrayerTime", "aidPrayerTime2", "aidPrayerTime3", "flash"]
 HHMM = re.compile(r"^\d{1,2}:\d{2}$")
 IQAMA = re.compile(r"^(\+?\d{1,3}|\d{1,2}:\d{2})$")
 

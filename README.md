@@ -43,6 +43,24 @@ Nach einer Änderung in der MAWAQIT-App nicht warten: *Actions → „MAWAQIT-Ge
 Nach etwa 1–2 Minuten zeigt der Bildschirm die neuen Zeiten. Ohne Knopfdruck dauert es meist 10–15 Minuten,
 an Tagen, an denen GitHub stark ausgelastet ist, auch länger.
 
+## Wirklich alle 10 Minuten (empfohlen)
+
+GitHub startet zeitgesteuerte Läufe oft stundenlang verspätet. Damit eine Änderung in MAWAQIT trotzdem nach
+spätestens etwa 15 Minuten auf dem Bildschirm ist, gibt ein kostenloser Zeitdienst (cron-job.org) alle 10 Minuten
+das Start-Signal, wie der Knopf „Run workflow“:
+
+1. GitHub → Profilbild → *Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token*. Nur das Repository `seituna-bildschirm` auswählen, Berechtigung **Actions: Read and write**,
+   sonst nichts. Längste Laufzeit wählen und das Ablaufdatum im Kalender notieren.
+2. Auf cron-job.org ein kostenloses Konto anlegen → *Create cronjob*:
+   - URL: `https://api.github.com/repos/mohamedAziz-bousbih/seituna-bildschirm/actions/workflows/mawaqit.yml/dispatches`
+   - Zeitplan: alle 10 Minuten
+   - Unter *Advanced*: Methode **POST**, Body `{"ref":"main"}`, Header
+     `Authorization: Bearer <Token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
+3. *Test run*: Antwort **204** = richtig. Im Tab *Actions* erscheint ein neuer Lauf.
+
+Der Token kann nur Läufe in diesem einen Repository starten, sonst nichts.
+
 ## Android-Stick
 
 Eine Kiosk-Browser-App (z. B. Fully Kiosk Browser) installieren, als Startseite `https://<name>.github.io/<repo>/`
