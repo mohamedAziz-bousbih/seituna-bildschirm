@@ -56,7 +56,8 @@ das Start-Signal, wie der Knopf „Run workflow“:
    - URL: `https://api.github.com/repos/mohamedAziz-bousbih/seituna-bildschirm/actions/workflows/mawaqit.yml/dispatches`
    - Zeitplan: alle 10 Minuten
    - Unter *Advanced*: Methode **POST**, Body `{"ref":"main"}`, Header
-     `Authorization: Bearer <Token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
+     `Authorization: Bearer <Token>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`,
+     `X-GitHub-Api-Version: 2022-11-28`
 3. *Test run*: Antwort **204** = richtig. Im Tab *Actions* erscheint ein neuer Lauf.
 
 Der Token kann nur Läufe in diesem einen Repository starten, sonst nichts.
