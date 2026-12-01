@@ -10,9 +10,13 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag für das „Stand“-Datum.
 2. **Der Bildschirm** liest `prayer-times.json` alle 2 Minuten neu und behält eine Kopie im Browser.
    Auch die Freitagspredigten im Programm nehmen ihre Uhrzeit aus MAWAQIT (Jumu'a 1 und 2), nicht aus `index.html`.
-3. **Neue Version der Seite** (z. B. ein geändertes Programm): der Bildschirm prüft alle 10 Minuten und lädt sich
-   dann selbst neu. Niemand muss am Stick etwas drücken.
-4. Wenn etwas ausfällt:
+3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
+   Workflow „Version der Seite“ einen kurzen Fingerabdruck in `version.json`. Der Bildschirm liest nur diese winzige
+   Datei alle 10 Minuten und lädt sich neu, wenn sie sich ändert. Niemand muss am Stick etwas drücken.
+4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT (Jumu'a 1 und 2) zeigt der Bildschirm 45 Minuten lang die
+   Khutba-Ansicht: alles steht still, Hinweise (kein Handy, keine Anrufe, nicht sprechen, nicht filmen) und der Hadith
+   zum Schweigen während der Predigt (Buchārī 934, Muslim 851). Die Dauer steht in `index.html` bei `KHUTBA_MIN`.
+5. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
    - Unter den Gebetszeiten steht immer klein, woher die Zeiten gerade kommen und von wann sie sind.

@@ -228,6 +228,34 @@ header .logoR{height:80px;width:auto}
 .strip span.on{background:var(--g8);color:#fff}
 
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+/* Friday khutba: calm full screen, nothing moves */
+#khutba{position:absolute;inset:0;z-index:30;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
+  background:radial-gradient(1300px 720px at 50% 0%,#0E5A34 0%,#00472A 55%,#00331E 100%);color:#FAFBF4}
+#khutba.on{display:flex}
+.kh-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+.kh-logo{width:260px;height:132px;background:#FAFBF4;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.kh-logo img{height:106px;width:auto}
+.kh-title{flex:1;text-align:center}
+.kh-kick{display:inline-flex;gap:14px;font-size:26px;font-weight:850;letter-spacing:1px;color:#00331E;background:var(--gold);border-radius:24px;padding:3px 24px}
+.kh-kick span[dir=rtl]{font-family:var(--kufi);font-weight:750;letter-spacing:0}
+.kh-h{font-family:var(--kufi);font-size:82px;font-weight:800;color:var(--gold-l);line-height:1.4;margin-top:4px}
+.kh-sub{font-size:34px;font-weight:700;color:var(--sage-l);margin-top:-4px}
+.kh-time{width:260px;text-align:center}
+.kh-time .num{font-size:74px;font-weight:850;line-height:1}
+.kh-until{font-size:24px;font-weight:700;color:var(--sage);margin-top:6px}
+.kh-until[dir=rtl]{font-family:var(--ar);margin-top:0}
+.kh-signs{display:flex;gap:36px;margin-top:38px}
+.kh-sign{width:395px;height:330px;border-radius:28px;background:rgba(255,255,255,.07);border:2px solid rgba(243,213,126,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.kh-ic{width:192px;height:192px;border-radius:50%;background:#FAFBF4;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.kh-ic svg{width:178px;height:178px}
+.kh-sign .ar{font-family:var(--kufi);font-size:34px;font-weight:750;color:#fff;line-height:1.4}
+.kh-sign .de{font-size:26px;font-weight:700;color:var(--sage-l);line-height:1.2}
+.kh-hadith{margin-top:34px;width:100%;background:#FAFBF4;color:var(--ink);border-radius:28px;padding:20px 50px 22px;text-align:center;border:3px solid var(--gold)}
+.kh-q{font-family:var(--kufi);font-size:26px;font-weight:700;color:var(--olive)}
+.kh-ar{font-family:var(--ar);font-size:48px;font-weight:800;color:var(--g8);line-height:1.6}
+.kh-de{font-size:27px;font-weight:600;color:#33493a;line-height:1.35}
+.kh-src{font-size:22px;font-weight:700;color:var(--gold-d);margin-top:6px}
 /* v2: description runs under chip + title, full card width */
 .it{display:grid;grid-template-columns:auto 1fr;column-gap:18px;row-gap:0;align-items:center;align-content:center}
 .it .chip{min-width:186px;width:auto;grid-column:1;grid-row:1}
@@ -298,6 +326,29 @@ header .logoR{height:80px;width:auto}
     <div class="strip" id="strip"></div>
   </section>
 
+  <div id="khutba" aria-hidden="true">
+    <div class="kh-top">
+      <div class="kh-logo"><img id="khLogo" alt=""></div>
+      <div class="kh-title">
+        <div class="kh-kick"><span id="khKickDe">1. Freitagspredigt</span><span>·</span><span id="khKickAr" dir="rtl">الخطبة الأولى</span></div>
+        <div class="kh-h" dir="rtl">الإمام يخطب · أنصِتوا</div>
+        <div class="kh-sub">Der Imam hält die Predigt – bitte zuhören und still sein</div>
+      </div>
+      <div class="kh-time"><div class="num" id="khClock">12:00</div><div class="kh-until" id="khUntilDe">bis ca. 12:45</div><div class="kh-until" id="khUntilAr" dir="rtl">حتى 12:45 تقريبًا</div></div>
+    </div>
+    <div class="kh-signs">
+      <div class="kh-sign"><div class="kh-ic"><svg viewBox="0 0 200 200"><rect x="70" y="38" width="60" height="118" rx="13" fill="#00562B"/><rect x="77" y="50" width="46" height="84" rx="5" fill="#9FD3B5"/><rect x="83" y="58" width="15" height="15" rx="3" fill="#D9A92B"/><rect x="102" y="58" width="15" height="15" rx="3" fill="#E24B4A"/><rect x="83" y="77" width="15" height="15" rx="3" fill="#378ADD"/><rect x="102" y="77" width="15" height="15" rx="3" fill="#679124"/><circle cx="100" cy="145" r="5" fill="#9FD3B5"/><path d="M52 78q-8 19 0 38M40 70q-13 27 0 54M148 78q8 19 0 38M160 70q13 27 0 54" fill="none" stroke="#D9A92B" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="100" r="84" fill="none" stroke="#D64545" stroke-width="13"/><line x1="41" y1="41" x2="159" y2="159" stroke="#D64545" stroke-width="13" stroke-linecap="round"/></svg></div><div class="ar" dir="rtl">لا تعبث بالهاتف</div><div class="de">Nicht am Handy spielen</div></div>
+      <div class="kh-sign"><div class="kh-ic"><svg viewBox="0 0 200 200"><path d="M64 52c6-6 16-6 21 2l11 17c4 6 3 13-2 18l-8 7c6 14 17 26 31 33l8-8c5-5 12-6 18-2l17 11c8 5 8 15 2 21l-9 9c-10 10-27 11-41 3-27-15-48-36-63-63-8-14-7-31 3-41z" fill="#00562B"/><path d="M118 46a40 40 0 0 1 36 36M118 26a60 60 0 0 1 56 56" fill="none" stroke="#D9A92B" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="100" r="84" fill="none" stroke="#D64545" stroke-width="13"/><line x1="41" y1="41" x2="159" y2="159" stroke="#D64545" stroke-width="13" stroke-linecap="round"/></svg></div><div class="ar" dir="rtl">لا مكالمات</div><div class="de">Keine Anrufe – Handy lautlos</div></div>
+      <div class="kh-sign"><div class="kh-ic"><svg viewBox="0 0 200 200"><path d="M46 52h66a16 16 0 0 1 16 16v26a16 16 0 0 1-16 16H72l-18 15v-15h-8a16 16 0 0 1-16-16V68a16 16 0 0 1 16-16z" fill="#00562B"/><circle cx="60" cy="81" r="6" fill="#FAFBF4"/><circle cx="79" cy="81" r="6" fill="#FAFBF4"/><circle cx="98" cy="81" r="6" fill="#FAFBF4"/><path d="M150 96H98a14 14 0 0 0-14 14v20a14 14 0 0 0 14 14h34l16 13v-13h2a14 14 0 0 0 14-14v-20a14 14 0 0 0-14-14z" fill="#D9A92B"/><circle cx="100" cy="100" r="84" fill="none" stroke="#D64545" stroke-width="13"/><line x1="41" y1="41" x2="159" y2="159" stroke="#D64545" stroke-width="13" stroke-linecap="round"/></svg></div><div class="ar" dir="rtl">لا كلام</div><div class="de">Nicht miteinander sprechen</div></div>
+      <div class="kh-sign"><div class="kh-ic"><svg viewBox="0 0 200 200"><rect x="40" y="70" width="88" height="64" rx="13" fill="#00562B"/><path d="M128 92l34-18v56l-34-18z" fill="#00562B"/><circle cx="64" cy="58" r="14" fill="#00562B"/><circle cx="98" cy="58" r="14" fill="#00562B"/><circle cx="60" cy="90" r="8" fill="#E24B4A"/><rect x="76" y="86" width="38" height="8" rx="4" fill="#9FD3B5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#D64545" stroke-width="13"/><line x1="41" y1="41" x2="159" y2="159" stroke="#D64545" stroke-width="13" stroke-linecap="round"/></svg></div><div class="ar" dir="rtl">لا تصوير ولا تسجيل</div><div class="de">Nicht filmen, nicht aufnehmen</div></div>
+    </div>
+    <div class="kh-hadith">
+      <div class="kh-q" dir="rtl">قال رسول الله صلى الله عليه وسلم:</div>
+      <div class="kh-ar" dir="rtl">«إِذَا قُلْتَ لِصَاحِبِكَ يَوْمَ الْجُمُعَةِ: أَنْصِتْ، وَالْإِمَامُ يَخْطُبُ، فَقَدْ لَغَوْتَ»</div>
+      <div class="kh-de">„Wenn du am Freitag, während der Imam predigt, zu deinem Nachbarn sagst: ‚Sei still!‘, dann hast du schon unnütz geredet.“</div>
+      <div class="kh-src"><span dir="rtl">متفق عليه · رواه البخاري (934) ومسلم (851)</span> · Buchārī 934, Muslim 851</div>
+    </div>
+  </div>
   <div id="fade"></div>
 </div>
 
@@ -561,6 +612,18 @@ function measure(){   // roll stops: top of each day; a day taller than the wind
     if (cards[i].offsetHeight > vis) OFFS.push({y:top(cards[i]) + cards[i].offsetHeight - vis, day:i}); }
   OFFS.endY = top(cards[K]);
 }
+// Friday: from each Jumu'a time (MAWAQIT jumua, jumua2, jumua3) the khutba screen stays for 45 minutes
+const KHUTBA_MIN = 45;
+function khutbaStarts(){
+  if (TODAY !== 5) return [];
+  if (PT.jumua && PT.jumua.length) return PT.jumua;                     // minutes, from MAWAQIT
+  return DAYS[5].items.filter(x => x.jumua != null).map(x => hm(resolveAt(x).at)).filter(v => v != null);   // fallback: times in DAYS
+}
+function khutbaPhase(nowMin){
+  const st = khutbaStarts();
+  for (let i = 0; i < st.length; i++) if (nowMin >= st[i] && nowMin < st[i] + KHUTBA_MIN) return {i, s:st[i], e:st[i] + KHUTBA_MIN};
+  return null;
+}
 function render(t, now){
   if (!OFFS) measure();
   const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
@@ -568,6 +631,23 @@ function render(t, now){
   // clock
   document.getElementById('hm').textContent = pad(now.getHours())+':'+pad(now.getMinutes());
   document.getElementById('ss').textContent = pad(now.getSeconds());
+
+  // Friday khutba screen: fades in at the Jumu'a time, out after 45 min; while fully shown nothing behind it moves
+  const kh = khutbaPhase(nowMin), ko = document.getElementById('khutba');
+  if (kh) {
+    const ms = now.getMilliseconds() / 1000, op = Math.min(clamp01(((nowMin - kh.s) * 60 + ms) / 1.2), clamp01(((kh.e - nowMin) * 60 - ms) / 1.2));
+    if (ko.dataset.i !== String(kh.i)) {
+      ko.dataset.i = kh.i;
+      document.getElementById('khKickDe').textContent = (kh.i + 1) + '. Freitagspredigt';
+      document.getElementById('khKickAr').textContent = ['الخطبة الأولى','الخطبة الثانية','الخطبة الثالثة'][kh.i] || 'خطبة الجمعة';
+      document.getElementById('khUntilDe').textContent = 'bis ca. ' + fmt(kh.e);
+      document.getElementById('khUntilAr').textContent = 'حتى ' + fmt(kh.e) + ' تقريبًا';
+      const lg = document.getElementById('khLogo'); if (!lg.getAttribute('src')) lg.src = document.querySelector('header .logoL').src;
+    }
+    document.getElementById('khClock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    ko.classList.add('on'); ko.style.opacity = op;
+    if (op >= 1) return;
+  } else if (ko.classList.contains('on')) { ko.classList.remove('on'); ko.style.opacity = 0; delete ko.dataset.i; }
 
   // prayers: past / next + countdown
   // three phases:  adhan → iqama   |   after Fajr's iqama → Shuruq   |   otherwise → next adhan
@@ -678,20 +758,21 @@ window.__ready = (async () => {
       if (sigMQ() !== before) { build(new Date()); OFFS = null; }
       else document.getElementById('ptnote').textContent = sourceNote();
     }, 2*60*1000);
-    // a new version of this page on the server (e.g. a programme change in DAYS): reload by itself.
-    // Only when the server really answered with a complete page, so being offline never shows an error page.
-    let pageNow = null;
-    const checkPage = async () => {
+    // a new version of this page (e.g. a programme change in DAYS): reload by itself.
+    // version.json is a few bytes; the workflow "Version der Seite" writes a fingerprint of index.html into it
+    // on every change. Reload only right after the server answered, so being offline never shows an error page.
+    let verNow = null;
+    const checkVersion = async () => {
       try {
-        const r = await fetch(location.pathname + '?v=' + Date.now(), {cache:'no-store'});
+        const r = await fetch('version.json?v=' + Date.now(), {cache:'no-store'});
         if (!r.ok) return;
-        const html = await r.text();
-        if (html.length < 10000 || !html.includes('window.__ready') || !html.trimEnd().endsWith('</html>')) return;
-        if (pageNow === null) pageNow = html;
-        else if (html !== pageNow) location.reload();
+        const v = String((await r.json()).v || '');
+        if (!v) return;
+        if (verNow === null) verNow = v;
+        else if (v !== verNow) location.reload();
       } catch(e) {}
     };
-    checkPage(); setInterval(checkPage, 10*60*1000);
+    checkVersion(); setInterval(checkVersion, 10*60*1000);
   }
   return true;
 })();

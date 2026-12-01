@@ -1,0 +1,44 @@
+name: Version der Seite
+
+# Every time index.html changes, write a short fingerprint of it into version.json.
+# The screens read this tiny file every 10 minutes and reload themselves when it changes,
+# instead of downloading the whole page (about 500 KB) just to compare it.
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fingerabdruck von index.html in version.json schreiben
+        run: |
+          v=$(sha256sum index.html | cut -c1-12)
+          printf '{"v":"%s"}\n' "$v" > version.json
+          echo "Version: $v"
+
+      - name: Speichern, wenn neu
+        run: |
+          git config user.name  "version-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          if git diff --cached --quiet; then
+            echo "version.json ist schon aktuell."
+          else
+            git commit -m "Seitenversion aktualisiert"
+            git pull --rebase origin "${GITHUB_REF_NAME}"   # the MAWAQIT job may have pushed in the meantime
+            git push
+          fi
