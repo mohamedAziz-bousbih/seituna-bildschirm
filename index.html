@@ -162,6 +162,7 @@ header .logoR{height:80px;width:auto}
 .nextbar.iqama .de,.nextbar.iqama .ar{color:var(--g8)}
 .nextbar.iqama .de b,.nextbar.iqama .ar b,.nextbar.iqama .cd{color:var(--g9)}
 .ptnote{margin-top:4px;text-align:right;font-size:16px;font-weight:600;color:rgba(255,255,255,.5);height:20px}
+.ptnote.warn{color:var(--gold-l);font-size:19px;font-weight:800}
 .proghead{margin-top:4px;display:flex;align-items:center;gap:16px;font-size:26px;font-weight:800;color:var(--gold-l)}
 .proghead .line{flex:1;height:2px;background:linear-gradient(90deg,rgba(243,213,126,.6),rgba(243,213,126,.1))}
 .proghead .ar{font-family:var(--kufi);font-size:24px;font-weight:700}
@@ -496,13 +497,21 @@ function prayerTimes(date){
   return o;
 }
 const PNAME = k => (k === 'dhuhr' && PT.jumua && PT.jumua.length) ? ['الجمعة','Jumu’a'] : PRAYERS.find(p => p[0] === k).slice(1,3);
+// The note under the countdown shows only the source. A warning appears only if something is really wrong:
+// the MAWAQIT copy is normally saved at least once a day, so older than STALE_DAYS means the update has stopped.
+const STALE_DAYS = 2;
 function sourceNote(){
   if (PT.src === 'mawaqit') {
     const d = MQ.fetchedAt ? new Date(MQ.fetchedAt) : null;
-    const when = d && !isNaN(d) ? ' · Stand ' + d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}) + ', ' + d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : '';
-    return (MQ_STATE === 'live' ? 'Gebetszeiten: MAWAQIT' : 'Gebetszeiten: MAWAQIT (gespeichert, offline)') + when;
+    const age = d && !isNaN(d) ? (Date.now() - d) / 864e5 : 0;
+    if (age >= STALE_DAYS) return {warn:true, text:'⚠ MAWAQIT seit ' + Math.floor(age) + ' Tagen nicht erreicht'};
+    return {text: MQ_STATE === 'live' ? 'Gebetszeiten: MAWAQIT' : 'Gebetszeiten: MAWAQIT (gespeichert, offline)'};
   }
-  return PT.src === 'sample' ? 'Beispielzeiten im Entwurf · später live aus MAWAQIT' : 'Gebetszeiten berechnet – MAWAQIT-Daten nicht erreichbar';
+  return {text: PT.src === 'sample' ? 'Beispielzeiten im Entwurf · später live aus MAWAQIT' : 'Gebetszeiten berechnet – MAWAQIT-Daten nicht erreichbar'};
+}
+function setNote(){
+  const n = sourceNote(), el = document.getElementById('ptnote');
+  el.textContent = n.text; el.classList.toggle('warn', !!n.warn);
 }
 
 /* ===================== BUILD DOM ===================== */
@@ -562,7 +571,7 @@ function build(now){
   document.getElementById('gdate').textContent = new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
   const hij = new Date(now.getTime() + ((MQ && +MQ.hijriAdjustment) || 0) * 86400000);   // the mosque's own Hijri correction
   document.getElementById('hdate').textContent = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(hij);
-  document.getElementById('ptnote').textContent = sourceNote();
+  setNote();
   render.sig = null; render.psig = null;
 
   // prayers
@@ -750,7 +759,7 @@ window.__ready = (async () => {
       const before = sigMQ();
       await loadMawaqit();
       if (sigMQ() !== before) { build(new Date()); OFFS = null; }
-      else document.getElementById('ptnote').textContent = sourceNote();
+      else setNote();
     }, 2*60*1000);
     // a new version of this page (e.g. a programme change in DAYS): reload by itself.
     // version.json is a few bytes; the workflow "Version der Seite" writes a fingerprint of index.html into it

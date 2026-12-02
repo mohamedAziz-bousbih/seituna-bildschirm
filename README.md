@@ -7,7 +7,9 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 
 1. **Alle 10 Minuten** startet GitHub das Skript `fetch_mawaqit.py`. Es liest die öffentliche MAWAQIT-Seite der Moschee
    und speichert den **ganzen Jahreskalender** (Adhan, Iqama, Jumu'a) als `prayer-times.json`.
-   Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag für das „Stand“-Datum.
+   Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag als Lebenszeichen.
+   Ist diese Kopie älter als 2 Tage (Abruf kaputt), zeigt der Bildschirm unter dem Countdown
+   „⚠ MAWAQIT seit … Tagen nicht erreicht“ – sonst steht dort nur „Gebetszeiten: MAWAQIT“ (Grenze: `STALE_DAYS`).
 2. **Der Bildschirm** liest `prayer-times.json` alle 2 Minuten neu und behält eine Kopie im Browser.
    Auch die Freitagspredigten im Programm nehmen ihre Uhrzeit aus MAWAQIT (Jumu'a 1 und 2), nicht aus `index.html`.
 3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
@@ -34,7 +36,7 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Read and write permissions* einstellen und den Lauf wiederholen.
 4. **Seite veröffentlichen:** *Settings → Pages → Deploy from a branch → main / (root)*.
    Die Adresse (`https://<name>.github.io/<repo>/`) im Kiosk-Browser der Stele als Startseite eintragen.
-5. **Prüfen:** Unter den Gebetszeiten steht „Gebetszeiten: MAWAQIT · Stand …“ und die Zeiten stimmen mit der
+5. **Prüfen:** Unter den Gebetszeiten steht „Gebetszeiten: MAWAQIT“ und die Zeiten stimmen mit der
    MAWAQIT-App überein.
 
 ## Sofort übernehmen
@@ -75,7 +77,7 @@ Versionen kommen von selbst.
   Das alte `prayer-times.json` bleibt dann unverändert, der Bildschirm läuft mit dem Jahreskalender weiter.
   Nur Änderungen, die der Imam danach in MAWAQIT macht, kommen nicht an.
 - „confData nicht gefunden“ heißt: MAWAQIT hat seine Seite umgebaut. Dann muss das Skript angepasst werden.
-- Bei öffentlichen Repositories pausiert GitHub zeitgesteuerte Läufe nach 60 Tagen ohne Aktivität (der tägliche „Stand“-Eintrag verhindert das normalerweise). Dann unter
+- Bei öffentlichen Repositories pausiert GitHub zeitgesteuerte Läufe nach 60 Tagen ohne Aktivität (der tägliche Lebenszeichen-Eintrag verhindert das normalerweise). Dann unter
   *Actions* den Workflow wieder aktivieren.
 
 ## Programm ändern
