@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <title>Seituna Moschee – Bildschirm (Entwurf)</title>
 <style>
 /* cairo-arabic-wght-normal */
@@ -71,7 +71,8 @@
   --lat:'Cairo Variable',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-:root{color-scheme:only light}   /* never let Android or the browser turn the page dark */
+:root{color-scheme:light dark}   /* Android TV boxes force "dark mode" on pages without their own dark design.
+   The page says it has one, and that "dark design" is simply the same colours, so nothing gets darkened. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* no automatic font enlargement */
 html,body{width:100%;height:100%;overflow:hidden;background:#C9DAA4}
 body{font-family:var(--lat);color:var(--ink);-webkit-font-smoothing:antialiased}
