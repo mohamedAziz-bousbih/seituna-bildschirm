@@ -207,9 +207,13 @@ header .logoR{height:80px;width:auto}
 .badge.next{background:var(--g9);color:var(--gold-l);border:2px solid rgba(243,213,126,.6)}
 
 /* ---------- right: week roll ---------- */
-.viewport{position:absolute;left:0;right:0;top:66px;bottom:70px;overflow:hidden;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 70px),transparent 100%)}
-.roll{position:absolute;left:0;right:0;top:0;padding:16px 20px 0;will-change:transform}
+/* soft edges are two cream gradients laid over the moving column – no mask: TV-box graphics chips drew the
+   masked, moving column as an empty area */
+.viewport{position:absolute;left:0;right:0;top:66px;bottom:70px;overflow:hidden}
+.viewport::before,.viewport::after{content:'';position:absolute;left:0;right:0;z-index:2;pointer-events:none}
+.viewport::before{top:0;height:18px;background:linear-gradient(180deg,var(--cream),rgba(250,251,244,0))}
+.viewport::after{bottom:0;height:70px;background:linear-gradient(0deg,var(--cream),rgba(250,251,244,0))}
+.roll{position:absolute;left:0;right:0;top:0;padding:16px 20px 0}
 .day{padding:14px 16px 16px;margin-bottom:18px;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(0,61,36,.07);border:2px solid var(--sage-xl)}
 .dh{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:2px solid var(--sage-xl)}
 .dh .de{font-size:30px;font-weight:850;color:var(--g8);display:flex;align-items:center;gap:10px}
