@@ -778,6 +778,21 @@ window.__ready = (async () => {
         else if (v !== verNow) location.reload();
       } catch(e) {}
     };
+    // A box that starts with an old copy from its browser cache (GitHub allows 10 minutes) would otherwise keep it:
+    // compare the copy's date with the server once at start and fetch the new page if the server's is newer.
+    (async () => {
+      try {
+        const last = +sessionStorage.getItem('seituna-fresh') || 0;
+        if (Date.now() - last < 5*60*1000) return;                       // at most one try every 5 minutes, never a loop
+        const r = await fetch(location.pathname, {method:'HEAD', cache:'no-store'});
+        const srv = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+        if (r.ok && srv && mine && srv - mine > 2000) {
+          sessionStorage.setItem('seituna-fresh', String(Date.now()));
+          await fetch(location.pathname, {cache:'reload'});              // replace the old copy in the cache
+          location.reload();
+        }
+      } catch(e) {}
+    })();
     checkVersion(); setInterval(checkVersion, 10*60*1000);
   }
   return true;
