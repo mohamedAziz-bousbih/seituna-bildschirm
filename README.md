@@ -18,10 +18,12 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT zeigt der Bildschirm die Khutba-Ansicht: 45 Minuten bei der 1., 40 Minuten
    bei der 2. Khutba, aber immer spätestens 1 Minute vor dem Asr-Adhan zurück zum normalen Bildschirm. Alles steht still,
    Hinweise: kein Handy, keine Anrufe, nicht sprechen, nicht filmen. Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
-5. Wenn etwas ausfällt:
+5. **Rund um jeden Adhan** (10 Minuten davor bis 10 Minuten danach) wird der Countdown groß: Namen oben, Ziffern
+   groß darunter. Werte in `index.html` bei `BIG_BEFORE` und `BIG_AFTER`.
+6. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
-   - Unter den Gebetszeiten steht immer klein, woher die Zeiten gerade kommen und von wann sie sind.
+   - Unter den Gebetszeiten steht klein, woher die Zeiten kommen – und eine Warnung, wenn sie älter als 2 Tage sind.
 
 ## Einrichten (einmalig, ca. 15 Minuten)
 
