@@ -253,6 +253,17 @@ header .logoR{height:80px;width:auto}
 #khutba{position:absolute;inset:0;z-index:30;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
   background:radial-gradient(1300px 720px at 50% 0%,#0E5A34 0%,#00472A 55%,#00331E 100%);color:#FAFBF4}
 #khutba.on{display:flex}
+/* adhan screen: the first ADHAN_SCREEN minutes after each adhan */
+#adhan{position:absolute;inset:0;z-index:31;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
+  background:radial-gradient(1300px 720px at 50% 0%,#0E5A34 0%,#00472A 55%,#00331E 100%);color:#FAFBF4}
+#adhan.on{display:flex}
+#adhan .ad-top{position:absolute;top:30px;left:90px;right:90px;width:auto}
+.ad-h{font-family:var(--kufi);font-size:200px;font-weight:800;color:var(--gold-l);line-height:1.3;margin-top:30px}
+.ad-sub{font-size:54px;font-weight:750;color:var(--sage-l);margin-top:-4px;letter-spacing:1px}
+.ad-iq{margin-top:60px;display:flex;align-items:center;gap:38px;padding:12px 48px;border-radius:30px;background:linear-gradient(180deg,var(--gold-l),var(--gold));color:var(--g9)}
+.ad-iq span{font-size:38px;font-weight:800}
+.ad-iq span[dir=rtl]{font-family:var(--kufi);font-weight:750}
+.ad-iq b{font-size:86px;font-weight:850;line-height:1.05}
 .kh-top{width:100%;display:flex;align-items:center;justify-content:space-between}
 .kh-logo{width:260px;height:132px;background:#FAFBF4;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .kh-logo img{height:106px;width:auto}
@@ -360,6 +371,15 @@ header .logoR{height:80px;width:auto}
       <div class="kh-sign"><div class="kh-ic"><svg viewBox="0 0 200 200"><path d="M46 52h66a16 16 0 0 1 16 16v26a16 16 0 0 1-16 16H72l-18 15v-15h-8a16 16 0 0 1-16-16V68a16 16 0 0 1 16-16z" fill="#00562B"/><circle cx="60" cy="81" r="6" fill="#FAFBF4"/><circle cx="79" cy="81" r="6" fill="#FAFBF4"/><circle cx="98" cy="81" r="6" fill="#FAFBF4"/><path d="M150 96H98a14 14 0 0 0-14 14v20a14 14 0 0 0 14 14h34l16 13v-13h2a14 14 0 0 0 14-14v-20a14 14 0 0 0-14-14z" fill="#D9A92B"/><circle cx="100" cy="100" r="84" fill="none" stroke="#D64545" stroke-width="13"/><line x1="41" y1="41" x2="159" y2="159" stroke="#D64545" stroke-width="13" stroke-linecap="round"/></svg></div><div class="ar" dir="rtl">لا كلام</div><div class="de">Nicht miteinander sprechen</div></div>
       <div class="kh-sign"><div class="kh-ic"><svg viewBox="0 0 200 200"><rect x="40" y="70" width="88" height="64" rx="13" fill="#00562B"/><path d="M128 92l34-18v56l-34-18z" fill="#00562B"/><circle cx="64" cy="58" r="14" fill="#00562B"/><circle cx="98" cy="58" r="14" fill="#00562B"/><circle cx="60" cy="90" r="8" fill="#E24B4A"/><rect x="76" y="86" width="38" height="8" rx="4" fill="#9FD3B5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#D64545" stroke-width="13"/><line x1="41" y1="41" x2="159" y2="159" stroke="#D64545" stroke-width="13" stroke-linecap="round"/></svg></div><div class="ar" dir="rtl">لا تصوير ولا تسجيل</div><div class="de">Nicht filmen, nicht aufnehmen</div></div>
     </div>
+  </div>
+  <div id="adhan" aria-hidden="true">
+    <div class="kh-top ad-top">
+      <div class="kh-logo"><img id="adLogo" alt=""></div>
+      <div class="kh-time"><div class="num" id="adClock">12:01</div></div>
+    </div>
+    <div class="ad-h" dir="rtl" id="adAr">أذان الظهر</div>
+    <div class="ad-sub" id="adDe">Adhan · Dhuhr</div>
+    <div class="ad-iq"><span id="adIqDe">Iqama in</span><b class="num" id="adCd">10:00</b><span dir="rtl" id="adIqAr">الإقامة بعد</span></div>
   </div>
   <div id="fade"></div>
 </div>
@@ -649,6 +669,42 @@ function khutbaPhase(nowMin){
   }
   return null;
 }
+// Adhan screen: from each adhan for ADHAN_SCREEN minutes (never past the iqama); a short "beep beep" when it starts.
+// Not on Friday at Dhuhr: the khutba screen is on then and asks for silence.
+const ADHAN_SCREEN = 2.5;
+function adhanPhase(nowMin){
+  for (const k of ['fajr','dhuhr','asr','maghrib','isha']) {
+    if (k === 'dhuhr' && PT.jumua && PT.jumua.length) continue;
+    const e = Math.min(PT[k] + ADHAN_SCREEN, PT.iq[k]);
+    if (e > PT[k] && nowMin >= PT[k] && nowMin < e) return {k, s:PT[k], e};
+  }
+  return null;
+}
+let BEEP_URL = null;
+// Six short, high digital beeps in 0.83 s – modelled on the measured pattern of the MAWAQIT "bip"
+// (each 36 ms, one every ~0.16 s, main tone ~8 kHz). Made here, no sound file needed.
+const BIP_STARTS = [.003, .167, .318, .481, .643, .797], BIP_LEN = .036;
+const BIP_PARTS = [[8010, 1], [13879, .86], [5871, .2], [2138, .1], [16019, .08], [3728, .06]];
+function beepURL(){
+  if (BEEP_URL) return BEEP_URL;
+  const sr = 44100, n = Math.floor(sr * .86), y = new Float32Array(n);
+  for (const b of BIP_STARTS) { const i0 = Math.floor(b * sr), m = Math.floor(BIP_LEN * sr);
+    for (let i = 0; i < m && i0 + i < n; i++) { const t = i / sr, env = Math.min(1, t / .002, (BIP_LEN - t) / .004);
+      let a = 0; for (const [f, g] of BIP_PARTS) a += g * Math.sin(2 * Math.PI * f * t);
+      y[i0 + i] = env * a; } }
+  let mx = 0; for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(y[i]));
+  const buf = new ArrayBuffer(44 + n*2), v = new DataView(buf), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4, 36 + n*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr*2, true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40, n*2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i*2, Math.round(y[i] / mx * .85 * 32767), true);
+  return BEEP_URL = URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
+}
+function beep(){ try { const a = new Audio(beepURL()); a.volume = 1; const p = a.play(); if (p) p.catch(() => {}); } catch(e) {} }
+function beepOnce(key){                 // at most once per adhan, also if the page reloads during the first seconds
+  try { if (localStorage.getItem('seituna-beep') === key) return; localStorage.setItem('seituna-beep', key); } catch(e) {}
+  beep();
+}
+
 function render(t, now){
   if (!OFFS) measure();
   const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
@@ -673,6 +729,27 @@ function render(t, now){
     ko.classList.add('on'); ko.style.opacity = op;
     if (op >= 1) return;
   } else if (ko.classList.contains('on')) { ko.classList.remove('on'); ko.style.opacity = 0; delete ko.dataset.i; }
+
+  // adhan screen (+ beep) for the first ADHAN_SCREEN minutes after each adhan
+  const ad = adhanPhase(nowMin), ao = document.getElementById('adhan');
+  if (ad) {
+    if (!RENDER && (nowMin - ad.s) * 60 < 20) beepOnce(now.toDateString() + ad.k);
+    const ms = now.getMilliseconds() / 1000, op = Math.min(clamp01(((nowMin - ad.s) * 60 + ms) / 1.2), clamp01(((ad.e - nowMin) * 60 - ms) / 1.2));
+    if (ao.dataset.k !== ad.k) {
+      ao.dataset.k = ad.k;
+      const [nAr, nDe] = PNAME(ad.k);
+      document.getElementById('adAr').textContent = 'أذان ' + nAr;
+      document.getElementById('adDe').textContent = 'Adhan · ' + nDe;
+      document.getElementById('adIqDe').innerHTML = 'Iqama <b style="font-size:inherit">' + nDe + '</b> in';
+      document.getElementById('adIqAr').innerHTML = 'إقامة <b style="font-size:inherit">' + nAr + '</b> بعد';
+      const lg = document.getElementById('adLogo'); if (!lg.getAttribute('src')) lg.src = document.querySelector('header .logoL').src;
+    }
+    const s2 = Math.max(0, Math.ceil((PT.iq[ad.k] - nowMin) * 60 - 1e-6));
+    document.getElementById('adCd').textContent = pad(Math.floor(s2 / 60)) + ':' + pad(s2 % 60);
+    document.getElementById('adClock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    ao.classList.add('on'); ao.style.opacity = op;
+    if (op >= 1) return;
+  } else if (ao.classList.contains('on')) { ao.classList.remove('on'); ao.style.opacity = 0; delete ao.dataset.k; }
 
   // prayers: past / next + countdown
   // three phases:  adhan → iqama   |   after Fajr's iqama → Shuruq   |   otherwise → next adhan
@@ -821,6 +898,7 @@ window.__ready = (async () => {
         }
       } catch(e) {}
     })();
+    if (Q.has('beeptest')) setTimeout(beep, 3000);
     checkVersion(); setInterval(checkVersion, 10*60*1000);
   }
   return true;

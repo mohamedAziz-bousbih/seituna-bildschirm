@@ -20,7 +20,13 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Hinweise: kein Handy, keine Anrufe, nicht sprechen, nicht filmen. Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
 5. **Rund um jeden Adhan** (10 Minuten davor bis 10 Minuten danach) wird der Countdown groß: Namen oben, Ziffern
    groß darunter. Werte in `index.html` bei `BIG_BEFORE` und `BIG_AFTER`.
-6. Wenn etwas ausfällt:
+6. **Adhan:** Zur Adhan-Zeit aus MAWAQIT ertönt ein kurzes „Bip“ (sechs kurze hohe Töne, nach dem Muster des
+   MAWAQIT-Bips, von der Seite selbst erzeugt), und 2:30 Minuten lang zeigt der Bildschirm „أذان …“ mit dem
+   Iqama-Countdown. Freitags zum Dhuhr nicht (dann läuft die Khutba-Ansicht). Dauer bei `ADHAN_SCREEN`.
+   Damit der Ton ohne Antippen spielt, muss in Fully Kiosk die automatische Wiedergabe erlaubt sein
+   (Web Content Settings → Autoplay Videos). Test: an die Adresse `?beeptest` anhängen – 3 Sekunden nach dem
+   Laden kommt der Ton. Danach die Adresse wieder ohne `?beeptest` eintragen.
+7. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
    - Unter den Gebetszeiten steht klein, woher die Zeiten kommen – und eine Warnung, wenn sie älter als 2 Tage sind.
