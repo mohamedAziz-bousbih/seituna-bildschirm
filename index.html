@@ -671,7 +671,7 @@ function khutbaPhase(nowMin){
 }
 // Adhan screen: from each adhan for ADHAN_SCREEN minutes (never past the iqama); a short "beep beep" when it starts.
 // Not on Friday at Dhuhr: the khutba screen is on then and asks for silence.
-const ADHAN_SCREEN = 2.5;
+const ADHAN_SCREEN = 1.75;   // minutes (1:45)
 function adhanPhase(nowMin){
   for (const k of ['fajr','dhuhr','asr','maghrib','isha']) {
     if (k === 'dhuhr' && PT.jumua && PT.jumua.length) continue;
