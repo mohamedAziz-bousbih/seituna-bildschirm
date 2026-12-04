@@ -790,9 +790,10 @@ function render(t, now){
   const secs = Math.max(0, Math.ceil((ph.target - nowMin)*60 - 1e-6));
   const hh = Math.floor(secs/3600), mmss = pad(Math.floor(secs/60)%60) + ':' + pad(secs%60);
   document.getElementById('cd').textContent = hh ? pad(hh) + ':' + mmss : mmss;          // under 1 h: MM:SS
-  // big countdown from BIG_BEFORE minutes before each adhan until BIG_AFTER minutes after it – and always until the iqama (Fajr: +30)
+  // big countdown from BIG_BEFORE minutes before each adhan until its iqama (no fixed timer);
+  // BIG_AFTER minutes after the adhan only if there is no iqama time
   const BIG_BEFORE = 10, BIG_AFTER = 10, nb = document.querySelector('.nextbar');
-  const bigEnd = k => Math.max(PT[k] + BIG_AFTER, (PT.iq && PT.iq[k] != null) ? PT.iq[k] : 0);
+  const bigEnd = k => (PT.iq && PT.iq[k] > PT[k]) ? PT.iq[k] : PT[k] + BIG_AFTER;
   const big = keys.some(k => nowMin >= PT[k] - BIG_BEFORE && nowMin < bigEnd(k));
   nb.classList.toggle('big', big);
   let pop = 1;                                                            // short "pop" when it grows or shrinks
