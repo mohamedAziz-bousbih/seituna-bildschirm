@@ -26,6 +26,9 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Damit der Ton ohne Antippen spielt, muss in Fully Kiosk die automatische Wiedergabe erlaubt sein
    (Web Content Settings → Autoplay Videos). Test: an die Adresse `?beeptest` anhängen – 3 Sekunden nach dem
    Laden kommt der Ton. Danach die Adresse wieder ohne `?beeptest` eintragen.
+   Nach der Adhan-Ansicht folgt – wie bei MAWAQIT („iqamaFullScreenCountdown“) – bis zur Iqama ein
+   Vollbild-Countdown: „إقامة صلاة … بعد“, große Restzeit, oben „Handy ausschalten“, unten alle Gebetszeiten
+   des Tages (das aktuelle Gebet gold). Freitags zum Dhuhr nicht (Khutba-Ansicht).
 7. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
