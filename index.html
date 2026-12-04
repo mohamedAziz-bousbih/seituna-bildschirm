@@ -810,7 +810,8 @@ function render(t, now){
       document.getElementById('iqcDe').textContent = 'Iqama ' + nDe + ' in';
       document.getElementById('iqcPT').innerHTML = ['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(x => {
         const [a, d] = PNAME(x);
-        return `<div class="t${x === qc.k ? ' cur' : ''}${x === 'sunrise' ? ' sun' : ''}"><div class="a" dir="rtl">${a}</div><div class="d">${d}</div><div class="h num">${fmt(PT[x])}</div></div>`;
+        const tm = (x === 'dhuhr' && PT.jumua && PT.jumua.length) ? PT.jumua[0] : PT[x];   // Friday: Jumu'a time, like the main screen
+        return `<div class="t${x === qc.k ? ' cur' : ''}${x === 'sunrise' ? ' sun' : ''}"><div class="a" dir="rtl">${a}</div><div class="d">${d}</div><div class="h num">${fmt(tm)}</div></div>`;
       }).join('');
       const lg = document.getElementById('iqcLogo'); if (!lg.getAttribute('src')) lg.src = document.querySelector('header .logoL').src;
     }
