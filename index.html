@@ -726,8 +726,8 @@ function measure(){   // roll stops: top of each day; a day taller than the wind
   OFFS.endY = top(cards[K]);
 }
 // Friday: from each Jumu'a time (MAWAQIT jumua, jumua2, jumua3) the khutba screen stays for
-// 45 minutes (1st khutba), 40 minutes (2nd and later) – but always ends at least 1 minute before the Asr adhan
-const KHUTBA_MIN = [45, 40, 40];
+// 45 minutes (1st khutba), 35 minutes (2nd and later) – but always ends at least 1 minute before the Asr adhan
+const KHUTBA_MIN = [45, 35, 35];
 const KHUTBA_BEFORE_ASR = 1;
 function khutbaStarts(){
   if (TODAY !== 5) return [];

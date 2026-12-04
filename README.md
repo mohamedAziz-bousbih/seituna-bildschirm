@@ -15,7 +15,7 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
    Workflow „Version der Seite“ einen kurzen Fingerabdruck in `version.json`. Der Bildschirm liest nur diese winzige
    Datei alle 10 Minuten und lädt sich neu, wenn sie sich ändert. Niemand muss am Stick etwas drücken.
-4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT zeigt der Bildschirm die Khutba-Ansicht: 45 Minuten bei der 1., 40 Minuten
+4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT zeigt der Bildschirm die Khutba-Ansicht: 45 Minuten bei der 1., 35 Minuten
    bei der 2. Khutba, aber immer spätestens 1 Minute vor dem Asr-Adhan zurück zum normalen Bildschirm. Alles steht still,
    Hinweise: kein Handy, keine Anrufe, nicht sprechen, nicht filmen. Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
 5. **Rund um jeden Adhan** (10 Minuten vor dem Adhan bis zur Iqama – kein fester Timer, bei Fajr also 30 Minuten nach dem Adhan) wird der Countdown groß: Namen oben, Ziffern
