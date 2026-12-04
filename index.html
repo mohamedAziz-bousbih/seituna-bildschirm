@@ -504,7 +504,7 @@ const DAYS = { // JS getDay(): 0 = Sonntag … 6 = Samstag
     {dir:'rtl', t:'خطبة الجمعة الأولى', gloss:'1. Freitagspredigt', jumua:0, at:'12:00'},
     {dir:'rtl', t:'خطبة الجمعة الثانية', gloss:'2. Freitagspredigt', jumua:1, at:'13:00'},
     {dir:'ltr', t:'Islamunterricht auf Deutsch', s:'Islamische Grundlagen · verschiedene Themen', slots:[['17:00','19:00']]},
-    {dir:'ltr', t:'Seituna Paint & Create', s:'Malen & Kreativität · monatliches Treffen', slots:[['17:00','18:00']]},
+    {dir:'ltr', t:'Seituna Paint & Create', s:'Malen & Kreativität · monatliches Treffen', slots:[['17:00','18:00']], monthly:true},   // monthly: never JETZT/DANACH
   ]},
 };
 
@@ -923,7 +923,8 @@ function render(t, now){
   // today items: past / now / next
   let nextSet = false;
   const els = [...document.querySelectorAll('#items .it')];
-  const st = els.map(el => { const r = itemRange(TODAY_ITEMS[+el.dataset.i]); if (!r) return '';
+  const st = els.map(el => { const it = TODAY_ITEMS[+el.dataset.i], r = itemRange(it); if (!r) return '';
+    if (it.monthly) return nowMin >= r[1] ? 'past' : '';          // monthly items: listed, but never shown as now or next
     if (nowMin >= r[1]) return 'past'; if (nowMin >= r[0]) return 'now'; if (!nextSet) { nextSet = true; return 'next'; } return ''; });
   const sig = st.join('|') + (big ? '|big' : '');
   if (sig !== render.sig){ render.sig = sig;                 // only when a class starts or ends
