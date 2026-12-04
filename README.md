@@ -20,7 +20,12 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Hinweise: kein Handy, keine Anrufe, nicht sprechen, nicht filmen. Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
 5. **Rund um jeden Adhan** (10 Minuten vor dem Adhan bis zur Iqama – kein fester Timer, bei Fajr also 30 Minuten nach dem Adhan) wird der Countdown groß: Namen oben, Ziffern
    groß darunter. Vorlauf in `index.html` bei `BIG_BEFORE` (`BIG_AFTER` gilt nur, wenn keine Iqama-Zeit da ist).
-6. **Adhan:** Zur Adhan-Zeit aus MAWAQIT ertönt ein kurzes „Bip“ (sechs kurze hohe Töne, nach dem Muster des
+6. **Mitte – Gebetszeiten und Programm heute:** Erledigte Programmpunkte verschwinden. Der frei werdende Platz geht an
+   die Gebetszeiten-Kacheln und den Countdown-Balken: an ruhigen Tagen zwei Reihen à drei große Kacheln (Zeiten 72 px)
+   und ein zweizeiliger Balken (Countdown 74 px), mittel 58/62 px, an vollen Tagen wie bisher eine Reihe à sechs.
+   Gewählt wird automatisch die größte Stufe, bei der das restliche Programm noch mit Beschreibungen passt.
+   Ist nichts mehr übrig: „Heute keine weiteren Termine“.
+7. **Adhan:** Zur Adhan-Zeit aus MAWAQIT ertönt ein kurzes „Bip“ (sechs kurze hohe Töne, nach dem Muster des
    MAWAQIT-Bips, von der Seite selbst erzeugt), und 1:45 Minuten lang zeigt der Bildschirm „أذان …“ mit dem
    Iqama-Countdown. Freitags zum Dhuhr nicht (dann läuft die Khutba-Ansicht). Dauer bei `ADHAN_SCREEN`.
    Damit der Ton ohne Antippen spielt, muss in Fully Kiosk die automatische Wiedergabe erlaubt sein
@@ -29,7 +34,7 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Nach der Adhan-Ansicht folgt – wie bei MAWAQIT („iqamaFullScreenCountdown“) – bis zur Iqama ein
    Vollbild-Countdown: „إقامة صلاة … بعد“, große Restzeit, oben „Handy ausschalten“, unten alle Gebetszeiten
    des Tages (das aktuelle Gebet gold). Freitags zum Dhuhr nicht (Khutba-Ansicht).
-7. Wenn etwas ausfällt:
+8. Wenn etwas ausfällt:
    - Internet weg → die gespeicherte Kopie wird benutzt (enthält das ganze Jahr).
    - Noch nie Daten bekommen → die Zeiten werden berechnet.
    - Unter den Gebetszeiten steht klein, woher die Zeiten kommen – und eine Warnung, wenn sie älter als 2 Tage sind.

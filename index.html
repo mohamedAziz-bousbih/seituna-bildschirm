@@ -165,6 +165,21 @@ header .logoR{height:80px;width:auto}
 .pt.next{background:linear-gradient(180deg,var(--gold-l),var(--gold));border-color:#FFF1C2;color:var(--ink)}
 .pt.next.sun .tm{color:var(--ink)}
 .pt.next .an{color:var(--g9)} .pt.next .dn{color:rgba(22,48,31,.7)} .pt.next .iq{color:var(--gold-d)}
+/* when today's programme leaves room, the prayer tiles grow: two rows of three (g2 = bigger, g3 = biggest) */
+.prayers.g2,.prayers.g3{grid-template-columns:repeat(3,1fr);gap:12px}
+.prayers.g2 .pt{height:168px;border-radius:22px}
+.prayers.g2 .pt .an{font-size:29px} .prayers.g2 .pt .dn{font-size:20px} .prayers.g2 .pt .tm{font-size:58px;line-height:1.08} .prayers.g2 .pt .iq{font-size:20px}
+.prayers.g2 .pt.sun .tm{font-size:50px}
+.prayers.g3 .pt{height:194px;border-radius:24px}
+.prayers.g3 .pt .an{font-size:33px} .prayers.g3 .pt .dn{font-size:22px} .prayers.g3 .pt .tm{font-size:72px;line-height:1.04} .prayers.g3 .pt .iq{font-size:22px}
+.prayers.g3 .pt.sun .tm{font-size:62px}
+/* the countdown bar grows with the tiles: names on top, countdown below (the big countdown keeps its own size) */
+.nextbar.g2:not(.big),.nextbar.g3:not(.big){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-items:center;padding:8px 24px 6px}
+.nextbar.g2:not(.big) .de,.nextbar.g3:not(.big) .de{grid-column:1;grid-row:1;line-height:1.2}
+.nextbar.g2:not(.big) .ar,.nextbar.g3:not(.big) .ar{grid-column:2;grid-row:1;justify-self:end;line-height:1.2}
+.nextbar.g2:not(.big) .cd,.nextbar.g3:not(.big) .cd{grid-column:1 / 3;grid-row:2;justify-self:center;align-self:center;line-height:1;letter-spacing:2px}
+.nextbar.g2:not(.big){height:112px} .nextbar.g2:not(.big) .de{font-size:26px} .nextbar.g2:not(.big) .ar{font-size:27px} .nextbar.g2:not(.big) .ar b{font-size:25px} .nextbar.g2:not(.big) .cd{font-size:62px}
+.nextbar.g3:not(.big){height:128px} .nextbar.g3:not(.big) .de{font-size:28px} .nextbar.g3:not(.big) .ar{font-size:29px} .nextbar.g3:not(.big) .ar b{font-size:27px} .nextbar.g3:not(.big) .cd{font-size:74px}
 .nextbar{margin-top:10px;height:62px;border-radius:18px;background:rgba(0,0,0,.20);border:2px solid rgba(243,213,126,.45);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
 .nextbar .de{font-size:25px;font-weight:700;color:var(--sage-l)}
 .nextbar .de b{color:#fff;font-weight:850}
@@ -197,7 +212,8 @@ header .logoR{height:80px;width:auto}
 .it .s{font-size:21px;font-weight:600;color:var(--sage);line-height:1.3;margin-top:2px}
 .it[dir=rtl] .s{font-size:23px;line-height:1.5}
 .it[dir=rtl] .s.gloss{direction:ltr;text-align:right;font-family:var(--lat)}
-.it.past{opacity:.4;min-height:0;padding:6px 18px}
+.it.past{display:none}   /* finished activities disappear; their space goes to the prayer tiles */
+#items.none::after{content:attr(data-empty);display:block;text-align:center;padding:26px 10px;border-radius:18px;border:2px dashed rgba(255,255,255,.14);font-size:24px;font-weight:700;color:var(--sage-l)}
 .it.past .t{font-size:24px!important;line-height:1.3!important}
 .it.past .s{display:none}
 .it.past .chip{font-size:21px;width:auto;min-width:186px;padding:3px 10px}
@@ -915,11 +931,23 @@ function render(t, now){
       if (st[i]) el.classList.add(st[i]);
       if (st[i] === 'now') el.insertAdjacentHTML('beforeend','<span class="badge now">JETZT · الآن</span>');
       if (st[i] === 'next') el.insertAdjacentHTML('beforeend','<span class="badge next">DANACH · التالي</span>'); });
-    // auto-fit: drop descriptions step by step until today's list fits
-    const box = document.getElementById('items'), wrap = document.querySelector('.mwrap');
-    box.classList.remove('dense','tight','min');
+    // finished items are hidden; a note when nothing is left
+    const box = document.getElementById('items'), wrap = document.querySelector('.mwrap'), pr = document.getElementById('prayers'), nb = document.querySelector('.nextbar');
+    const left = st.filter(x => x !== 'past').length;
+    box.classList.toggle('none', left === 0);
+    box.dataset.empty = TODAY_ITEMS.length ? 'Heute keine weiteren Termine · لا برامج أخرى اليوم' : 'Heute keine Termine · لا برامج اليوم';
+    // auto-fit: the biggest prayer tiles at which the remaining items still fit with their descriptions
+    // (measured with the normal countdown bar, so the tiles do not jump when the big countdown starts)
+    const setLvl = g => { for (const e of [pr, nb]) { e.classList.remove('g2','g3'); if (g) e.classList.add(g); } };
+    box.classList.remove('dense','tight','min'); setLvl('');
     const over = () => box.getBoundingClientRect().bottom > wrap.getBoundingClientRect().bottom - 30;   // keep ~8 px air above the card edge
-    for (const lv of ['dense','tight','min']) if (over()) box.classList.add(lv); }
+    const wasBig = nb.classList.contains('big'); if (wasBig) nb.classList.remove('big');
+    let lvl = '';
+    for (const g of ['g3','g2']) { setLvl(g); if (!over()) { lvl = g; break; } setLvl(''); }
+    if (wasBig) nb.classList.add('big');
+    const squeeze = () => { box.classList.remove('dense','tight','min'); for (const lv of ['dense','tight','min']) if (over()) box.classList.add(lv); };
+    squeeze();
+    while (over() && lvl) { lvl = lvl === 'g3' ? 'g2' : ''; setLvl(lvl); squeeze(); } }
   els.forEach((el,i) => { if (st[i] === 'now') el.style.boxShadow = `0 0 ${10+16*pulse}px rgba(243,213,126,${.25+.4*pulse})`; });
 
   // left: rotating infos
