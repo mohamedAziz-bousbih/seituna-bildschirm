@@ -681,6 +681,49 @@ async function loadProg(){
     DAYS[d].items = (d === 5 ? JUMUA_ITEMS : []).concat(PROG.days[d].map(progItem));
 }
 
+/* ===================== INFO CARDS (left) =====================
+   Same three steps as the programme: infos.json from the brothers' sheet (fetch_infos.py, every 10 minutes),
+   else the copy saved in this browser, else INFOS above. The QR codes arrive already drawn as an SVG path.  */
+const INFOS_URL = Q.get('infos') || 'infos.json';
+let INF = null;
+function infoItem(c){                                   // one card from the sheet -> an INFOS item, or null
+  if (!c || typeof c.title !== 'string' || !c.title.trim() || !ICONS[c.icon] || !Array.isArray(c.body) || !c.body.length) return null;
+  const compact = c.body.some(b => b && b.k === 'q');   // the design with one-line questions
+  const cls = {lead:'plain lead', q:'plain q', text: compact ? 'plain qi' : 'plain small', point: compact ? 'qp' : '', warm:'plain warm'};
+  const body = [];
+  for (const b of c.body) {
+    if (!b || typeof b.t !== 'string' || !(b.k in cls)) return null;
+    body.push(cls[b.k] ? `<li class="${cls[b.k]}">${esc(b.t)}</li>` : esc(b.t));
+  }
+  let qr = '';
+  if (c.qr) {
+    const n = +c.qr.n;
+    if (!(n >= 21 && n <= 80) || typeof c.qr.d !== 'string' || !/^[Mhvz0-9,\-]+$/.test(c.qr.d)) return null;
+    qr = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${c.qr.d}" fill="#00472A"/></svg>`;
+  }
+  return {dir: /[؀-ۿ]/.test(c.title) ? 'rtl' : 'ltr', icon: c.icon, cls: compact ? 'compact' : '',
+          kicker: c.kicker ? esc(c.kicker) : '', title: esc(c.title), body,
+          lab: esc(c.lab || ''), phone: esc(c.phone || ''), qr, scan: esc(c.scan || '')};
+}
+const validInfos = j => !!j && Array.isArray(j.cards) && j.cards.length > 0 && j.cards.length <= 12 && j.cards.every(infoItem);
+async function loadInfos(){
+  if (RENDER && !Q.get('infos')) return;                // the videos use INFOS
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(INFOS_URL + (INFOS_URL.includes('?') ? '&' : '?') + 'v=' + Date.now(), {cache:'no-store', signal:ctl.signal});
+    clearTimeout(to);
+    if (!r.ok) throw new Error('HTTP ' + r.status);    // 404 until the sheet was read once: INFOS stays
+    const j = await r.json();
+    if (!validInfos(j)) throw new Error('invalid data');
+    INF = j;
+    try { localStorage.setItem('seituna-infos', JSON.stringify(j)); } catch(e) {}
+  } catch(e) {
+    if (INF) return;
+    try { const c = JSON.parse(localStorage.getItem('seituna-infos')); if (validInfos(c)) INF = c; } catch(e2) {}
+  }
+  if (INF) INFOS.splice(0, INFOS.length, ...INF.cards.map(infoItem));
+}
+
 /* ===================== BUILD DOM ===================== */
 let PT, TODAY, ORDER, TODAY_ITEMS;
 const sortItems = arr => arr.map((it,i)=>({it,i,r:itemRange(it)}))
@@ -762,7 +805,7 @@ function build(now){
   // infos
   document.getElementById('spot').innerHTML = INFOS.map((c,i)=>
     `<div class="card${c.cls ? ' ' + c.cls : ''}" dir="${c.dir}" data-i="${i}"><div class="icon">${ICONS[c.icon]}</div>${c.kicker?`<div class="kicker">${c.kicker}</div>`:''}<div class="ctitle">${c.title}</div><ul class="cbody">${c.body.map(b=>b.startsWith('<')?b:`<li>${b}</li>`).join('')}</ul>
-     <div class="contact"><div class="qr">${c.qr}</div><div class="ctext"><div class="lab">${c.lab}</div><div class="phone num">${c.phone}</div><div class="scan">${c.scan}</div></div></div></div>`).join('');
+     ${(c.qr || c.lab || c.phone || c.scan) ? `<div class="contact">${c.qr ? `<div class="qr">${c.qr}</div>` : ''}<div class="ctext">${c.lab ? `<div class="lab">${c.lab}</div>` : ''}${c.phone ? `<div class="phone num">${c.phone}</div>` : ''}${c.scan ? `<div class="scan">${c.scan}</div>` : ''}</div></div>` : ''}</div>`).join('');
   document.getElementById('prog').innerHTML = INFOS.map(()=>'<i><b></b></i>').join('');
   document.querySelectorAll('#spot .card').forEach(card => {          // long card texts: shrink until they fit
     const body = card.querySelector('.cbody'), one = [...card.querySelectorAll('.cbody .q')];
@@ -1029,7 +1072,7 @@ addEventListener('resize', fitStage); if (window.visualViewport) visualViewport.
 window.__ready = (async () => {
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.decode().catch(()=>{})));
-  await Promise.all([loadMawaqit(), loadProg()]);
+  await Promise.all([loadMawaqit(), loadProg(), loadInfos()]);
   build(RENDER ? SIM_START : new Date());
   await document.fonts.ready;
   measure();
@@ -1047,11 +1090,11 @@ window.__ready = (async () => {
     loop();
     // re-read the times every 2 minutes; rebuild only when MAWAQIT really changed something (no page reload: that would fail offline)
     const sigMQ = () => { if (!MQ) return ''; const { fetchedAt, checkedAt, source, ...rest } = MQ; return JSON.stringify(rest); };
-    // the weekly programme from the sheet is checked at the same moment; it changes the screen without a reload too
+    // the weekly programme and the info cards from the sheets are checked at the same moment; both change the screen without a reload
     setInterval(async () => {
-      const before = sigMQ(), pBefore = JSON.stringify(PROG);
-      await Promise.all([loadMawaqit(), loadProg()]);
-      if (sigMQ() !== before || JSON.stringify(PROG) !== pBefore) { build(new Date()); OFFS = null; }
+      const before = sigMQ(), pBefore = JSON.stringify(PROG), iBefore = JSON.stringify(INF);
+      await Promise.all([loadMawaqit(), loadProg(), loadInfos()]);
+      if (sigMQ() !== before || JSON.stringify(PROG) !== pBefore || JSON.stringify(INF) !== iBefore) { build(new Date()); OFFS = null; }
       else setNote();
     }, 2*60*1000);
     // a new version of this page (e.g. a programme change in DAYS): reload by itself.

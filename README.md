@@ -10,7 +10,7 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag als Lebenszeichen.
    Ist diese Kopie älter als 2 Tage (Abruf kaputt), zeigt der Bildschirm unter dem Countdown
    „⚠ MAWAQIT seit … Tagen nicht erreicht“ – sonst steht dort nur „Gebetszeiten: MAWAQIT“ (Grenze: `STALE_DAYS`).
-   Im selben Lauf liest `fetch_programm.py` das Wochenprogramm aus der Google-Tabelle (siehe „Programm ändern“).
+   Im selben Lauf lesen `fetch_programm.py` und `fetch_infos.py` das Wochenprogramm und die Info-Karten aus den Google-Tabellen (siehe unten).
 2. **Der Bildschirm** liest `prayer-times.json` alle 2 Minuten neu und behält eine Kopie im Browser.
    Auch die Freitagspredigten im Programm nehmen ihre Uhrzeit aus MAWAQIT (Jumu'a 1 und 2), nicht aus `index.html`.
 3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
@@ -119,7 +119,18 @@ kommt aus MAWAQIT, die Zahl bei `at:` ist nur ein Notbehelf, solange noch nie Da
 
 `const DAYS` in `index.html` ist nur noch der **Notbehelf**, solange es noch kein `programm.json` gibt.
 Sobald die Tabelle einmal gelesen wurde, ändert eine Änderung an `DAYS` nichts mehr am Bildschirm.
-Die **Infos links** (`const INFOS`) werden weiterhin in `index.html` geändert.
+
+## Info-Karten ändern – über die zweite Google-Tabelle
+
+Die Karten links (Dienste, Kurse, Telefonnummern, QR-Codes) stehen in einer **eigenen Google-Tabelle**
+(„Seituna-Bildschirm-Infos“, Blatt „Infos“). Jede Karte besteht aus mehreren Zeilen mit derselben Kartennummer:
+`Karte | Feld | Inhalt`, z. B. `1 | Titel | …`, `1 | Punkt | …`. Die Felder erklärt das Blatt „Anleitung Infos“.
+
+- Veröffentlicht als CSV wie die Programm-Tabelle; der Link steht im Workflow bei `INFOS_CSV_URL`.
+- `fetch_infos.py` prüft jede Zeile, **zeichnet die QR-Codes** (Paket `segno`: „WhatsApp“ → `https://wa.me/49…`,
+  „Anrufen“ → `tel:+49…`, oder ein eigener `https://`-Link) und schreibt `infos.json`.
+  Gleiche Sicherheitsregeln: ein Fehler, eine leere oder nicht erreichbare Tabelle → nichts wird geändert.
+- Der Bildschirm liest `infos.json` alle 2 Minuten. `const INFOS` in `index.html` ist nur noch der Notbehelf.
 
 ## Hinweis
 
