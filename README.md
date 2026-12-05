@@ -10,6 +10,7 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag als Lebenszeichen.
    Ist diese Kopie älter als 2 Tage (Abruf kaputt), zeigt der Bildschirm unter dem Countdown
    „⚠ MAWAQIT seit … Tagen nicht erreicht“ – sonst steht dort nur „Gebetszeiten: MAWAQIT“ (Grenze: `STALE_DAYS`).
+   Im selben Lauf liest `fetch_programm.py` das Wochenprogramm aus der Google-Tabelle (siehe „Programm ändern“).
 2. **Der Bildschirm** liest `prayer-times.json` alle 2 Minuten neu und behält eine Kopie im Browser.
    Auch die Freitagspredigten im Programm nehmen ihre Uhrzeit aus MAWAQIT (Jumu'a 1 und 2), nicht aus `index.html`.
 3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
@@ -46,7 +47,7 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
    (`msjd-lzytwn-seituna-moschee-berlin-14059-germany`), und `prayer-times.json` mit den echten Zeiten liegt schon bei.
 2. *(Nur für eine andere Moschee:)* *Settings → Secrets and variables → Actions → Variables →*
    `MAWAQIT_SLUG` = letzter Teil des MAWAQIT-Links.
-3. **Erster Lauf:** *Actions → „MAWAQIT-Gebetszeiten holen“ → Run workflow.* Nach ca. 30 Sekunden ein grüner Haken;
+3. **Erster Lauf:** *Actions → „MAWAQIT-Gebetszeiten und Programm holen“ → Run workflow.* Nach ca. 30 Sekunden ein grüner Haken;
    im Repository liegt jetzt `prayer-times.json`.
    Rot mit „Permission denied“ beim Push? Dann *Settings → Actions → General → Workflow permissions →
    Read and write permissions* einstellen und den Lauf wiederholen.
@@ -96,11 +97,29 @@ Versionen kommen von selbst.
 - Bei öffentlichen Repositories pausiert GitHub zeitgesteuerte Läufe nach 60 Tagen ohne Aktivität (der tägliche Lebenszeichen-Eintrag verhindert das normalerweise). Dann unter
   *Actions* den Workflow wieder aktivieren.
 
-## Programm ändern
+## Programm ändern – über die Google-Tabelle
 
-In `index.html` nach `const DAYS` suchen. Dort stehen die Kurse pro Tag, darunter `const INFOS` für die linke Spalte.
-Die Freitagspredigten haben `jumua:0` bzw. `jumua:1`: ihre Uhrzeit kommt aus MAWAQIT, die Zahl bei `at:` ist nur
-ein Notbehelf, solange noch nie Daten geladen wurden.
+Das Wochenprogramm (rechte Spalte und „Programm heute“) pflegen die Brüder in einer **Google-Tabelle**,
+die dem Google-Konto der Moschee gehört. Eine Zeile = ein Programmpunkt; die Regeln stehen im Blatt „Anleitung“.
+
+So kommt es auf den Bildschirm:
+1. Die Tabelle ist unter *Datei → Freigeben → Im Web veröffentlichen* als **CSV** (nur Blatt „Wochenprogramm“) veröffentlicht.
+   Dieser Link steht im Workflow `.github/workflows/mawaqit.yml` bei `PROGRAMM_CSV_URL`
+   (oder als Variable *Settings → Secrets and variables → Actions → Variables → `PROGRAMM_CSV_URL`*, die hat Vorrang).
+2. Alle 10 Minuten liest `fetch_programm.py` die Tabelle, prüft jede Zeile und schreibt `programm.json`.
+   **Ist irgendeine Zeile falsch, die Tabelle leer oder nicht erreichbar, wird nichts geschrieben** – die Bildschirme
+   zeigen weiter die letzte richtige Version. Was falsch ist, steht im Lauf unter *Actions* (z. B. „Zeile 18: Beginn „17.30“ ist keine Uhrzeit“).
+3. Der Bildschirm liest `programm.json` alle 2 Minuten, ohne Neuladen. Gesamtdauer von der Tabelle bis zum Bildschirm: ca. 10–20 Minuten.
+
+Brüder bekommen Zugriff, indem die Tabelle mit ihrer E-Mail-Adresse als **Bearbeiter** geteilt wird
+(nicht „Jeder mit dem Link kann bearbeiten“).
+
+Die **Freitagspredigten** stehen nicht in der Tabelle, sondern fest in `index.html` (`jumua:0`/`jumua:1`): ihre Uhrzeit
+kommt aus MAWAQIT, die Zahl bei `at:` ist nur ein Notbehelf, solange noch nie Daten geladen wurden.
+
+`const DAYS` in `index.html` ist nur noch der **Notbehelf**, solange es noch kein `programm.json` gibt.
+Sobald die Tabelle einmal gelesen wurde, ändert eine Änderung an `DAYS` nichts mehr am Bildschirm.
+Die **Infos links** (`const INFOS`) werden weiterhin in `index.html` geändert.
 
 ## Hinweis
 
