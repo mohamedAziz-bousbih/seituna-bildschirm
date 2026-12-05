@@ -1,4 +1,4 @@
-name: MAWAQIT-Gebetszeiten und Programm holen
+name: MAWAQIT-Gebetszeiten holen
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:        # "Run workflow" button for a manual run
 
 permissions:
-  contents: write           # allowed to commit prayer-times.json, programm.json and infos.json
+  contents: write           # allowed to commit prayer-times.json
 
 concurrency:
   group: mawaqit
@@ -28,40 +28,15 @@ jobs:
           MAWAQIT_SLUG: ${{ vars.MAWAQIT_SLUG || 'msjd-lzytwn-seituna-moschee-berlin-14059-germany' }}
         run: python fetch_mawaqit.py
 
-      # The weekly programme from the brothers' Google Sheet ("Im Web veröffentlichen" as CSV).
-      # A wrong row or an unreachable sheet never changes programm.json – the screens keep the last good version.
-      - name: Programm aus der Tabelle holen
-        continue-on-error: true   # a problem here must never stop the prayer times
-        env:
-          PROGRAMM_CSV_URL: ${{ vars.PROGRAMM_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR82nLWjZJ0T6gly_9kLtDCB9Y5mUqyvEowg-2b166rEvq3T9j1R1zQLcE-XJgEHnan_YQ4_5iv0_5W/pub?gid=1459139653&single=true&output=csv' }}
-        run: python fetch_programm.py
-
-      # The info cards (left column) from the second sheet – same safety rules; draws the QR codes too.
-      - name: Info-Karten aus der Tabelle holen
-        continue-on-error: true
-        env:
-          INFOS_CSV_URL: ${{ vars.INFOS_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-vff4NoI4AoGXCaz7j2BN-k6pK6YonOAS9IK4RNrXOIvdV9GSweJ3VNGWB6mwOZcfOraKla26syOB/pub?gid=1821824176&single=true&output=csv' }}
-        run: |
-          pip install --quiet --disable-pip-version-check segno==1.6.6
-          python fetch_infos.py
-
       - name: Speichern, wenn sich etwas geändert hat
         run: |
           git config user.name  "mawaqit-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add prayer-times.json
-          [ -f programm.json ] && git add programm.json
-          [ -f infos.json ] && git add infos.json
           if git diff --cached --quiet; then
             echo "Keine Änderung."
           else
-            changed=$(git diff --cached --name-only)
-            msg="MAWAQIT-Gebetszeiten aktualisiert"
-            case "$changed" in *programm.json*) msg="Wochenprogramm aus der Tabelle aktualisiert";; esac
-            case "$changed" in *programm.json*prayer-times.json*|*prayer-times.json*programm.json*) msg="Gebetszeiten und Wochenprogramm aktualisiert";; esac
-            case "$changed" in *infos.json*) msg="Info-Karten aus der Tabelle aktualisiert";; esac
-            [ "$(echo "$changed" | wc -l)" -gt 1 ] && msg="Aus MAWAQIT und den Tabellen aktualisiert: $(echo $changed | tr '\n' ' ')"
-            git commit -m "$msg"
+            git commit -m "MAWAQIT-Gebetszeiten aktualisiert"
             git pull --rebase origin "${GITHUB_REF_NAME}"   # someone may have pushed in the meantime
             git push
           fi

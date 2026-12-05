@@ -638,11 +638,13 @@ function setNote(){
 }
 
 /* ===================== WEEKLY PROGRAMME =====================
-   1st choice: programm.json – written every 10 minutes from the brothers' Google Sheet by fetch_programm.py
+   1st choice: programm.json – saved by the editor page bearbeiten.html (or changed directly in the repository)
    2nd choice: the last good copy saved in this browser (works offline)
    3rd choice: DAYS above (the programme as it was built into this page)
    The Friday sermons always stay from DAYS: their times come from MAWAQIT, not from the sheet.            */
 const PROG_URL = Q.get('prog') || 'programm.json';
+// ?preview: the editor page shows its unsaved draft here (same browser, so it is handed over in localStorage)
+const PREVIEW = Q.has('preview') ? (() => { try { return JSON.parse(localStorage.getItem('seituna-preview')); } catch(e) { return null; } })() : null;
 const JUMUA_ITEMS = DAYS[5].items.filter(x => x.jumua != null);
 let PROG = null;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -663,12 +665,13 @@ function progItem(it){                                  // one row from the shee
 const validProg = j => !!j && !!j.days && [0,1,2,3,4,5,6].every(d => Array.isArray(j.days[d])) &&
   Object.values(j.days).some(a => a.length) && Object.values(j.days).every(a => a.every(progItem));
 async function loadProg(){
-  if (RENDER && !Q.get('prog')) return;                 // the videos use the programme in DAYS
-  try {
+  if (PREVIEW) { if (PREVIEW.prog && validProg(PREVIEW.prog)) PROG = PREVIEW.prog; }
+  else if (RENDER && !Q.get('prog')) return;            // the videos use the programme in DAYS
+  else try {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
     const r = await fetch(PROG_URL + (PROG_URL.includes('?') ? '&' : '?') + 'v=' + Date.now(), {cache:'no-store', signal:ctl.signal});
     clearTimeout(to);
-    if (!r.ok) throw new Error('HTTP ' + r.status);    // 404 until the sheet was read once: DAYS stays
+    if (!r.ok) throw new Error('HTTP ' + r.status);    // no programm.json: DAYS stays
     const j = await r.json();
     if (!validProg(j)) throw new Error('invalid data');
     PROG = j;
@@ -682,8 +685,8 @@ async function loadProg(){
 }
 
 /* ===================== INFO CARDS (left) =====================
-   Same three steps as the programme: infos.json from the brothers' sheet (fetch_infos.py, every 10 minutes),
-   else the copy saved in this browser, else INFOS above. The QR codes arrive already drawn as an SVG path.  */
+   Same three steps as the programme: infos.json (saved by bearbeiten.html), else the copy saved in this browser,
+   else INFOS above. The QR codes arrive already drawn as an SVG path.                                      */
 const INFOS_URL = Q.get('infos') || 'infos.json';
 let INF = null;
 function infoItem(c){                                   // one card from the sheet -> an INFOS item, or null
@@ -707,12 +710,13 @@ function infoItem(c){                                   // one card from the she
 }
 const validInfos = j => !!j && Array.isArray(j.cards) && j.cards.length > 0 && j.cards.length <= 12 && j.cards.every(infoItem);
 async function loadInfos(){
-  if (RENDER && !Q.get('infos')) return;                // the videos use INFOS
-  try {
+  if (PREVIEW) { if (PREVIEW.infos && validInfos(PREVIEW.infos)) INF = PREVIEW.infos; }
+  else if (RENDER && !Q.get('infos')) return;           // the videos use INFOS
+  else try {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
     const r = await fetch(INFOS_URL + (INFOS_URL.includes('?') ? '&' : '?') + 'v=' + Date.now(), {cache:'no-store', signal:ctl.signal});
     clearTimeout(to);
-    if (!r.ok) throw new Error('HTTP ' + r.status);    // 404 until the sheet was read once: INFOS stays
+    if (!r.ok) throw new Error('HTTP ' + r.status);    // no infos.json: INFOS stays
     const j = await r.json();
     if (!validInfos(j)) throw new Error('invalid data');
     INF = j;
@@ -1060,7 +1064,7 @@ function render(t, now){
   document.querySelectorAll('#strip span').forEach((s,i)=>s.classList.toggle('on', i===active));
 
   // video fade in/out
-  if (RENDER){ const f = t<0.6 ? 1-t/0.6 : t>DURATION-0.8 ? (t-(DURATION-0.8))/0.8 : 0; document.getElementById('fade').style.opacity = clamp01(f); }
+  if (RENDER && !PREVIEW){ const f = t<0.6 ? 1-t/0.6 : t>DURATION-0.8 ? (t-(DURATION-0.8))/0.8 : 0; document.getElementById('fade').style.opacity = clamp01(f); }
 }
 
 /* ===================== START ===================== */
