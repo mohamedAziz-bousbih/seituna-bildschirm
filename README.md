@@ -96,6 +96,24 @@ Versionen kommen von selbst.
 - Bei öffentlichen Repositories pausiert GitHub zeitgesteuerte Läufe nach 60 Tagen ohne Aktivität (der tägliche Lebenszeichen-Eintrag verhindert das normalerweise). Dann unter
   *Actions* den Workflow wieder aktivieren.
 
+## Wechselnde Bildschirme
+
+Der Bildschirm zeigt nacheinander vier Ansichten (eine Runde = 2 Min. 10 Sek., nach der Uhrzeit –
+alle Fernseher zeigen also gleichzeitig dasselbe). Oben läuft ein dünner Balken in vier Teilen mit: welche Ansicht gerade
+läuft und wie lange noch (ohne Zahlen).
+
+| Ansicht | Dauer | Inhalt |
+|---|---|---|
+| Hauptbildschirm | 40 s | die drei Spalten wie bisher |
+| Heute | 20 s | die dunkelgrüne Spalte über die ganze Breite (Gebetszeiten, Countdown, Programm heute) |
+| Infos + Woche | 50 s | links die Info-Karten wie bisher (alle in 50 s, je 10 s), rechts die nächsten 6 Tage fest, unten die Gebetsleiste |
+| Spenden | 20 s | großer PayPal-QR-Code (Link von seituna-berlin.de), Sure al-Lail 17–18, unten die Gebetsleiste |
+
+**Der Hauptbildschirm bleibt stehen** (kein Wechsel, kein Balken) von 10 Min. vor jedem Adhan bis kurz nach der Iqama
+und freitags von 10 Min. vor der ersten Khutba bis nach der letzten. Adhan-, Iqama- und Khutba-Bildschirm laufen unverändert.
+Einstellungen in `index.html`: `const VIEWS` (Reihenfolge und Sekunden), `holdMain()` (wann der Hauptbildschirm bleibt).
+Der PayPal-Link steht im QR-Code in `#don` (`index.html`); die Bearbeiten-Seite ändert ihn nicht.
+
 ## Programm und Info-Karten ändern – die Bearbeiten-Seite
 
 **Adresse:** `https://mohamedaziz-bousbih.github.io/seituna-bildschirm/bearbeiten.html` (am PC der Moschee als Lesezeichen).
