@@ -893,6 +893,7 @@ function itemRange(it){ // minutes [start,end] for now/next logic
 }
 
 function build(now){
+  buildWeek.sig = null;
   PT = prayerTimes(now);
   TODAY = now.getDay();
   const D = DAYS[TODAY];
@@ -959,6 +960,9 @@ function holdMain(nm){
 }
 function buildWeek(){                                   // the 6 days after today: busy days big, quiet days small, the row with tomorrow first
   const inner = document.getElementById('wkIn');
+  const sig = TODAY + JSON.stringify(Object.values(DAYS).map(d => d.items));
+  if (buildWeek.sig === sig && inner.firstChild) return;  // nothing changed: keep it (a rebuild is heavy for the TV box)
+  buildWeek.sig = sig;
   const days = [1,2,3,4,5,6].map(k => { const d = (TODAY + k) % 7; return {k, d, items: sortItems(DAYS[d].items)}; });
   const BUSY = 2, busy = days.filter(x => x.items.length >= BUSY), quiet = days.filter(x => x.items.length < BUSY);
   const cell = (x, kind) => { const D2 = DAYS[x.d];
@@ -967,11 +971,13 @@ function buildWeek(){                                   // the 6 days after toda
   const rowB = busy.length ? `<div class="wrow top">${busy.map(x => cell(x, 'busy')).join('')}</div>` : '';
   const rowQ = quiet.length ? `<div class="wrow bot${busy.length ? '' : ' only'}">${quiet.map(x => cell(x, 'quiet')).join('')}</div>` : '';
   inner.innerHTML = days[0].items.length < BUSY ? rowQ + rowB : rowB + rowQ;
-  inner.querySelectorAll('.wcell').forEach(c => {         // each day on its own: the biggest size that fits; descriptions only if they still fit well
+  // each day on its own: the biggest size that fits; descriptions only if they still fit well.
+  // Measured with the box's own scroll size: older TV browsers report wrong positions inside a zoomed element.
+  inner.querySelectorAll('.wcell').forEach(c => {
     const wz = c.firstElementChild;
-    const over = () => { const C = c.getBoundingClientRect(), W = wz.getBoundingClientRect();
-      return W.height > C.height - 18 || [...wz.querySelectorAll('.t,.chip,.dh')].some(e => e.getBoundingClientRect().right > C.right - 8 || e.getBoundingClientRect().left < C.left + 8); };
-    const fit = () => { let z = 1.1; wz.style.zoom = z; while (over() && z > .6) { z -= .02; wz.style.zoom = z; } return z; };
+    const over = () => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1;
+    const fit = () => { wz.style.zoom = 1; let z = Math.min(1.1, Math.max(.6, (c.clientHeight - 16) / Math.max(1, wz.offsetHeight)));
+      wz.style.zoom = z; for (let i = 0; i < 25 && over() && z > .6; i++) { z -= .02; wz.style.zoom = z; } return z; };
     c.classList.add('desc'); if (fit() < .95) { c.classList.remove('desc'); fit(); }
   });
 }
@@ -993,7 +999,8 @@ function applyView(t, now){
     [...document.body.classList].filter(x => x.startsWith('v-')).forEach(x => document.body.classList.remove(x));
     document.body.classList.add('v-' + c.v);
     render.view = c.v; render.switchAt = c.rt;
-    build(now); OFFS = null; render.sig = null; render.psSig = null;
+    render.sig = null; render.psSig = null;              // the middle column fits itself again; nothing else is rebuilt
+    if (c.v === 'main') OFFS = null;                     // the week column is measured again now that it is visible
     const ic = document.getElementById('donIcon'); if (!ic.innerHTML) ic.innerHTML = ICONS.heart;
     if (c.v === 'wi2') buildWeek();
   }
@@ -1241,7 +1248,8 @@ function render(t, now){
       const cm = document.querySelector('.colM'); cm.classList.remove('tc','tc2');
       if (over()) { cm.classList.add('tc'); squeeze(); }
       if (over()) { cm.classList.add('tc2'); squeeze(); }
-      for (let z = 1; over() && z > .6; ) { z -= .04; box.style.zoom = z; } } }
+      if (over()) { const wb = wrap.getBoundingClientRect().bottom - 30, br = box.getBoundingClientRect();
+        box.style.zoom = Math.max(.6, Math.min(1, (wb - br.top) / Math.max(1, br.height)) - .02); } } }
   els.forEach((el,i) => { if (st[i] === 'now') el.style.boxShadow = `0 0 ${10+16*pulse}px rgba(243,213,126,${.25+.4*pulse})`; });
 
   // left: rotating infos
