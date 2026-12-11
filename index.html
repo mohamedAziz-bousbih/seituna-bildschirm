@@ -1020,11 +1020,15 @@ function applyView(t, now){
   bar.querySelectorAll('i').forEach((seg, i) => { seg.classList.toggle('on', i === vi);
     seg.firstElementChild.style.width = (i < vi ? 100 : i === vi ? 100 * clamp01(c.loc / c.len) : 0) + '%'; });
 }
+// Write to the page only when the value really changes. Writing the same text again still makes the browser
+// throw the old text away, rebuild and redraw — many times a second, all day, which wears a weak TV box down.
+function setText(el, v){ if (el.textContent !== v) el.textContent = v; }
+function copyHTML(from, to){ const h = from.innerHTML; if (to.innerHTML !== h) to.innerHTML = h; }
 function fillStrip(){                                   // prayer strip: the same data as the middle column
   if (render.view !== 'wi2' && render.view !== 'don') return;
-  document.getElementById('psDe').innerHTML = document.getElementById('nbDe').innerHTML;
-  document.getElementById('psAr').innerHTML = document.getElementById('nbAr').innerHTML;
-  document.getElementById('psCd').textContent = document.getElementById('cd').textContent;
+  copyHTML(document.getElementById('nbDe'), document.getElementById('psDe'));
+  copyHTML(document.getElementById('nbAr'), document.getElementById('psAr'));
+  setText(document.getElementById('psCd'), document.getElementById('cd').textContent);
   const tiles = [...document.querySelectorAll('#prayers .pt')];
   const sig = tiles.map(e => e.className + e.querySelector('.tm').textContent).join('|');
   if (render.psSig === sig) return; render.psSig = sig;
@@ -1113,8 +1117,8 @@ function render(t, now){
   const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
 
   // clock
-  document.getElementById('hm').textContent = pad(now.getHours())+':'+pad(now.getMinutes());
-  document.getElementById('ss').textContent = pad(now.getSeconds());
+  setText(document.getElementById('hm'), pad(now.getHours())+':'+pad(now.getMinutes()));
+  setText(document.getElementById('ss'), pad(now.getSeconds()));
 
   // Friday khutba screen: fades in at the Jumu'a time, out after 45 min; while fully shown nothing behind it moves
   const kh = khutbaPhase(nowMin), ko = document.getElementById('khutba');
@@ -1128,7 +1132,7 @@ function render(t, now){
       document.getElementById('khUntilAr').textContent = 'حتى ' + fmt(kh.e) + ' تقريبًا';
       const lg = document.getElementById('khLogo'); if (!lg.getAttribute('src')) lg.src = document.querySelector('header .logoL').src;
     }
-    document.getElementById('khClock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    setText(document.getElementById('khClock'), pad(now.getHours()) + ':' + pad(now.getMinutes()));
     ko.classList.add('on'); ko.style.opacity = op;
     if (op >= 1) return;
   } else if (ko.classList.contains('on')) { ko.classList.remove('on'); ko.style.opacity = 0; delete ko.dataset.i; }
@@ -1150,8 +1154,8 @@ function render(t, now){
       const lg = document.getElementById('iqcLogo'); if (!lg.getAttribute('src')) lg.src = document.querySelector('header .logoL').src;
     }
     const s3 = Math.max(0, Math.ceil((qc.iq - nowMin) * 60 - 1e-6));
-    document.getElementById('iqcCd').textContent = pad(Math.floor(s3 / 60)) + ':' + pad(s3 % 60);
-    document.getElementById('iqcClock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    setText(document.getElementById('iqcCd'), pad(Math.floor(s3 / 60)) + ':' + pad(s3 % 60));
+    setText(document.getElementById('iqcClock'), pad(now.getHours()) + ':' + pad(now.getMinutes()));
     qo.classList.add('on'); qo.style.opacity = op;
     if (op >= 1) return;
   } else if (qo.classList.contains('on')) { qo.classList.remove('on'); qo.style.opacity = 0; delete qo.dataset.k; }
@@ -1172,8 +1176,8 @@ function render(t, now){
       const lg = document.getElementById('adLogo'); if (!lg.getAttribute('src')) lg.src = document.querySelector('header .logoL').src;
     }
     const s2 = Math.max(0, Math.ceil((PT.iq[ad.k] - nowMin) * 60 - 1e-6));
-    document.getElementById('adCd').textContent = pad(Math.floor(s2 / 60)) + ':' + pad(s2 % 60);
-    document.getElementById('adClock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    setText(document.getElementById('adCd'), pad(Math.floor(s2 / 60)) + ':' + pad(s2 % 60));
+    setText(document.getElementById('adClock'), pad(now.getHours()) + ':' + pad(now.getMinutes()));
     ao.classList.add('on'); ao.style.opacity = op;
     if (op >= 1) return;
   } else if (ao.classList.contains('on')) { ao.classList.remove('on'); ao.style.opacity = 0; delete ao.dataset.k; }
@@ -1196,7 +1200,7 @@ function render(t, now){
   });
   const secs = Math.max(0, Math.ceil((ph.target - nowMin)*60 - 1e-6));
   const hh = Math.floor(secs/3600), mmss = pad(Math.floor(secs/60)%60) + ':' + pad(secs%60);
-  document.getElementById('cd').textContent = hh ? pad(hh) + ':' + mmss : mmss;          // under 1 h: MM:SS
+  setText(document.getElementById('cd'), hh ? pad(hh) + ':' + mmss : mmss);          // under 1 h: MM:SS
   // big countdown from BIG_BEFORE minutes before each adhan until its iqama (no fixed timer);
   // BIG_AFTER minutes after the adhan only if there is no iqama time
   const BIG_BEFORE = 10, BIG_AFTER = 10, nb = document.querySelector('.nextbar');
@@ -1305,11 +1309,15 @@ window.__ready = (async () => {
   else {
     const t0 = performance.now();
     let lastDay = new Date().getDay();
-    const loop = () => {
+    // 30 pictures a second are plenty for a TV (the box would draw 50–60): half the work for the box, the movement looks the same
+    const FRAME = 1000 / 30; let lastFrame = -1e9;
+    const loop = ts => {
+      requestAnimationFrame(loop);                    // first: one error in a frame no longer stops the screen for good
+      if (ts != null && ts - lastFrame < FRAME - 4) return;
+      lastFrame = ts ?? performance.now();
       const now = new Date();
       if (now.getDay() !== lastDay) { lastDay = now.getDay(); build(now); OFFS=null; }   // new day: rebuild
       render((performance.now()-t0)/1000, now);
-      requestAnimationFrame(loop);
     };
     loop();
     // re-read the times every 2 minutes; rebuild only when MAWAQIT really changed something (no page reload: that would fail offline)
@@ -1352,6 +1360,32 @@ window.__ready = (async () => {
     })();
     if (Q.has('beeptest')) setTimeout(beep, 3000);
     checkVersion(); setInterval(checkVersion, 10*60*1000);
+    // Once a night the page loads itself fresh, like restarting the box by hand: whatever the browser has collected
+    // over the day is thrown away. The moment is halfway between Isha and the next Fajr, so it never meets a prayer,
+    // also in summer. Only when the server answers (offline the page just keeps running), and at most once a night.
+    if (!PREVIEW) {
+      let nightAt = 0;
+      const planNight = () => {
+        const now = Date.now(), d = new Date(now); d.setHours(0, 0, 0, 0);
+        let mid = PT ? (PT.isha + PT.fajrNext + 1440) / 2 : NaN;          // minutes after today's midnight (can be past 24:00)
+        if (!isFinite(mid)) mid = 24*60 + 90;                             // no prayer times: 01:30
+        nightAt = d.getTime() + mid * 60000;
+        while (nightAt < now + 60*60000) nightAt += 24*3600000;          // never within the first hour after the start
+        window.__nightAt = nightAt;                                       // for checking from outside
+      };
+      planNight();
+      setInterval(async () => {
+        if (Date.now() < nightAt) return;
+        if (Date.now() > nightAt + 3*3600000) { planNight(); return; }   // offline all night: next night again
+        try { if (Date.now() - (+sessionStorage.getItem('seituna-night') || 0) < 12*3600000) return; } catch(e) {}
+        try {
+          const r = await fetch('version.json?v=' + Date.now(), {cache:'no-store'});
+          if (!r.ok) return;
+          try { sessionStorage.setItem('seituna-night', String(Date.now())); } catch(e) {}
+          location.reload();
+        } catch(e) {}
+      }, 60*1000);
+    }
   }
   return true;
 })();

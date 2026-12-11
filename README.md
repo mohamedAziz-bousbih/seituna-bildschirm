@@ -16,6 +16,10 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 3. **Neue Version der Seite** (z. B. ein geändertes Programm): bei jeder Änderung an `index.html` schreibt der
    Workflow „Version der Seite“ einen kurzen Fingerabdruck in `version.json`. Der Bildschirm liest nur diese winzige
    Datei alle 10 Minuten und lädt sich neu, wenn sie sich ändert. Niemand muss am Stick etwas drücken.
+   Außerdem lädt sich die Seite **einmal pro Nacht** frisch – genau in der Mitte zwischen Isha und dem nächsten Fajr
+   (im Winter ca. 23:50, im Sommer ca. 01:00), wie ein Neustart der Box von Hand. Nur wenn der Server antwortet, höchstens einmal pro Nacht.
+   Damit die günstigen TV-Boxen nicht überlastet werden, zeichnet die Seite 30 Bilder pro Sekunde (statt 60)
+   und schreibt Texte nur, wenn sie sich wirklich ändern.
 4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT zeigt der Bildschirm die Khutba-Ansicht: 45 Minuten bei der 1., 35 Minuten
    bei der 2. Khutba, aber immer spätestens 1 Minute vor dem Asr-Adhan zurück zum normalen Bildschirm. Alles steht still,
    Hinweise: kein Handy, keine Anrufe, nicht sprechen, nicht filmen. Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
