@@ -2,7 +2,8 @@ name: MAWAQIT-Gebetszeiten holen
 
 on:
   schedule:
-    - cron: "*/10 * * * *" # every 10 minutes (GitHub may start a run a few minutes late or skip one when busy)
+    - cron: "5 * * * *"    # once an hour, at minute 5 (must stay within minutes 0–9: only runs there send the
+                           # error e-mail, see fetch_mawaqit.py). GitHub may start a run late or skip one when busy
   workflow_dispatch:        # "Run workflow" button for a manual run
 
 permissions:

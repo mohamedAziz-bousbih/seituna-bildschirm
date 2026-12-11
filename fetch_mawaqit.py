@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fetch the mosque's prayer times from its public MAWAQIT page and save them as prayer-times.json.
 
-Runs every 10 minutes on GitHub Actions (see .github/workflows/mawaqit.yml). Python standard library only.
+Runs once an hour, at minute 5, on GitHub Actions (see .github/workflows/mawaqit.yml). Python standard library only.
 The file is only rewritten when MAWAQIT really changed something, plus once a day to renew the "Stand"
-date, so the repository does not get a commit every 10 minutes.
+date, so the repository does not get a commit on every run.
 
 The public mosque page contains the mosque's whole setup as JSON ("confData"): the calendar of the
 year, the iqama times, the Jumu'a times. This is the same data the volunteer tools read.
@@ -36,9 +36,10 @@ IQAMA = re.compile(r"^(\+?\d{1,3}|\d{1,2}:\d{2})$")
 def fail(msg: str, temporary: bool = False) -> None:
     """Stop without touching prayer-times.json.
 
-    temporary (MAWAQIT not reachable): only a warning, the next run 10 minutes later tries again.
+    temporary (MAWAQIT not reachable): only a warning, the next run an hour later tries again.
     Otherwise (MAWAQIT changed its page): the run fails so GitHub sends an e-mail, but only the run in
-    the first 10 minutes of each hour, so a lasting problem means one e-mail per hour, not six."""
+    the first 10 minutes of each hour (the hourly run starts at minute 5), so a lasting problem means
+    one e-mail per hour; a run started by hand later in the hour only warns."""
     print(f"FEHLER: {msg}\nprayer-times.json wurde NICHT verändert.", file=sys.stderr)
     if temporary or dt.datetime.now(dt.timezone.utc).minute >= 10:
         print(f"::warning::{msg}")
@@ -57,7 +58,7 @@ def fetch(slug: str) -> dict:
 
 def fetch_page(url: str, last: bool) -> dict | None:
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Seituna-Moschee-Bildschirm; 1x taeglich)",
+        "User-Agent": "Mozilla/5.0 (Seituna-Moschee-Bildschirm; 1x pro Stunde)",
         "Accept-Language": "de,ar;q=0.8"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:

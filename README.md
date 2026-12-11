@@ -5,7 +5,8 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 
 ## So funktioniert es
 
-1. **Alle 10 Minuten** startet GitHub das Skript `fetch_mawaqit.py`. Es liest die öffentliche MAWAQIT-Seite der Moschee
+1. **Einmal pro Stunde** (Minute 5) startet GitHub das Skript `fetch_mawaqit.py`. Es liest die öffentliche MAWAQIT-Seite der Moschee
+   (seit Dezember 2026 die Mobilseite `mawaqit.net/de/m/…`, weil die Hauptseite die Daten nicht mehr lesbar enthält)
    und speichert den **ganzen Jahreskalender** (Adhan, Iqama, Jumu'a) als `prayer-times.json`.
    Gespeichert wird nur, wenn sich bei MAWAQIT wirklich etwas geändert hat, und einmal am Tag als Lebenszeichen.
    Ist diese Kopie älter als 2 Tage (Abruf kaputt), zeigt der Bildschirm unter dem Countdown
@@ -58,13 +59,13 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 ## Sofort übernehmen
 
 Nach einer Änderung in der MAWAQIT-App nicht warten: *Actions → „MAWAQIT-Gebetszeiten holen“ → Run workflow.*
-Nach etwa 1–2 Minuten zeigt der Bildschirm die neuen Zeiten. Ohne Knopfdruck dauert es meist 10–15 Minuten,
+Nach etwa 1–2 Minuten zeigt der Bildschirm die neuen Zeiten. Ohne Knopfdruck dauert es bis zu einer Stunde,
 an Tagen, an denen GitHub stark ausgelastet ist, auch länger.
 
-## Wirklich alle 10 Minuten (empfohlen)
+## Wirklich jede Stunde (empfohlen)
 
 GitHub startet zeitgesteuerte Läufe oft stundenlang verspätet. Damit eine Änderung in MAWAQIT trotzdem nach
-spätestens etwa 15 Minuten auf dem Bildschirm ist, gibt ein kostenloser Zeitdienst (cron-job.org) alle 10 Minuten
+spätestens etwa einer Stunde auf dem Bildschirm ist, gibt ein kostenloser Zeitdienst (cron-job.org) jede Stunde
 das Start-Signal, wie der Knopf „Run workflow“:
 
 1. GitHub → Profilbild → *Settings → Developer settings → Personal access tokens → Fine-grained tokens →
@@ -72,7 +73,7 @@ das Start-Signal, wie der Knopf „Run workflow“:
    sonst nichts. Längste Laufzeit wählen und das Ablaufdatum im Kalender notieren.
 2. Auf cron-job.org ein kostenloses Konto anlegen → *Create cronjob*:
    - URL: `https://api.github.com/repos/mohamedAziz-bousbih/seituna-bildschirm/actions/workflows/mawaqit.yml/dispatches`
-   - Zeitplan: alle 10 Minuten
+   - Zeitplan: jede Stunde, **zu Minute 5** (nicht später als Minute 9 – sonst kommt bei einem Fehler keine E-Mail)
    - Unter *Advanced*: Methode **POST**, Body `{"ref":"main"}`, Header
      `Authorization: Bearer <Token>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`,
      `X-GitHub-Api-Version: 2022-11-28`
@@ -88,7 +89,7 @@ Versionen kommen von selbst.
 
 ## Wenn es einmal nicht klappt
 
-- Ist MAWAQIT kurz nicht erreichbar, gibt es nur eine Warnung im Lauf, 10 Minuten später wird es erneut versucht.
+- Ist MAWAQIT kurz nicht erreichbar, gibt es nur eine Warnung im Lauf, eine Stunde später wird es erneut versucht.
 - Hat MAWAQIT seine Seite umgebaut, schlägt der Lauf fehl und GitHub schickt eine E-Mail (höchstens eine pro Stunde).
   Das alte `prayer-times.json` bleibt dann unverändert, der Bildschirm läuft mit dem Jahreskalender weiter.
   Nur Änderungen, die der Imam danach in MAWAQIT macht, kommen nicht an.
