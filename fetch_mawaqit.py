@@ -7,6 +7,8 @@ date, so the repository does not get a commit every 10 minutes.
 
 The public mosque page contains the mosque's whole setup as JSON ("confData"): the calendar of the
 year, the iqama times, the Jumu'a times. This is the same data the volunteer tools read.
+Since 10 Dec 2026 the main page (mawaqit.net/de/<slug>) no longer carries it in readable form; the
+mobile page (mawaqit.net/de/m/<slug>) still does. Both are tried, the main page first.
 It is NOT an official interface: if MAWAQIT changes its page, this script stops with an error
 and leaves the last good prayer-times.json untouched, so the screen keeps working.
 
@@ -45,7 +47,15 @@ def fail(msg: str, temporary: bool = False) -> None:
 
 
 def fetch(slug: str) -> dict:
-    url = f"https://mawaqit.net/de/{slug}"
+    """The main page first, then the mobile page; the first one that still has confData wins."""
+    pages = [f"https://mawaqit.net/de/{slug}", f"https://mawaqit.net/de/m/{slug}"]
+    for i, url in enumerate(pages):
+        data = fetch_page(url, last=i == len(pages) - 1)
+        if data is not None:
+            return data
+
+
+def fetch_page(url: str, last: bool) -> dict | None:
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Seituna-Moschee-Bildschirm; 1x taeglich)",
         "Accept-Language": "de,ar;q=0.8"})
@@ -58,7 +68,10 @@ def fetch(slug: str) -> dict:
         fail(f"MAWAQIT-Seite nicht erreichbar ({url}): {e}", temporary=True)
     m = re.search(r"(?:var|let|const)\s+confData\s*=\s*", html)
     if not m:
-        fail("confData nicht auf der Seite gefunden – MAWAQIT hat die Seite wohl geändert.")
+        if not last:
+            print(f"Hinweis: keine lesbaren Daten auf {url}, versuche die nächste Seite.")
+            return None
+        fail("confData auf keiner MAWAQIT-Seite gefunden – MAWAQIT hat die Seiten wohl geändert.")
     try:  # parse exactly one JSON object starting there, ignore the rest of the script
         data, _ = json.JSONDecoder().raw_decode(html, m.end())
     except ValueError as e:
