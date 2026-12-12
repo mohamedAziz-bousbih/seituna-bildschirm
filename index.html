@@ -950,19 +950,24 @@ function build(now){
 /* ===================== ROTATING SCREENS =====================
    One round: main 40 s → today 20 s → infos + week 50 s → donation 20 s, with a 0.5 s fade at each change.
    The round follows the clock, so all TVs show the same screen at the same moment.
-   The main screen stays (no rotation, no timer bar) from 10 min before every adhan until its iqama,
-   and on Friday from 10 min before the first khutba until the last one is over.                              */
+   Locked screens (no rotation, no timer bar):
+   - the 10 min before every adhan (and before the first Friday khutba): the "today" screen, big prayer times;
+   - from the adhan until its iqama (under the adhan and iqama screens), and on Friday from the first khutba
+     until the last one is over: the main screen.                                                             */
 const VIEWS = [['main', 40], ['today', 20], ['wi2', 50], ['don', 20]];
 const VIEW_CYCLE = VIEWS.reduce((a, v) => a + v[1], 0);
-function holdMain(nm){
+const BEFORE_ADHAN = 10, TODAY_UNTIL = 2/60;   // "today" from 10 min before the adhan until 2 s after it (the adhan screen is fully shown by then)
+function holdView(nm){                          // {v, from} while a screen is locked, else null
   for (const k of ['fajr','dhuhr','asr','maghrib','isha']) {
     const e = (PT.iq && PT.iq[k] > PT[k]) ? PT.iq[k] : PT[k] + 10;
-    if (nm >= PT[k] - 10 && nm < e + 0.5) return PT[k] - 10;
+    if (nm >= PT[k] - BEFORE_ADHAN && nm < PT[k] + TODAY_UNTIL) return {v:'today', from: PT[k] - BEFORE_ADHAN};
+    if (nm >= PT[k] && nm < e + 0.5) return {v:'main', from: PT[k]};
   }
   const ks = khutbaStarts();
   if (ks.length) {
     const ends = ks.map((st, i) => Math.min(st + (KHUTBA_MIN[i] ?? KHUTBA_MIN[KHUTBA_MIN.length - 1]), PT.asr - KHUTBA_BEFORE_ASR));
-    if (nm >= ks[0] - 10 && nm < Math.max(...ends) + 2) return ks[0] - 10;
+    if (nm >= ks[0] - BEFORE_ADHAN && nm < ks[0] + TODAY_UNTIL) return {v:'today', from: ks[0] - BEFORE_ADHAN};
+    if (nm >= ks[0] && nm < Math.max(...ends) + 2) return {v:'main', from: ks[0]};
   }
   return null;
 }
@@ -995,8 +1000,8 @@ function chooseView(t, now){                            // which screen now, and
   let v = 'main', loc = 0, len = VIEWS[0][1], hold = null;
   if (PREVIEW) return {v, loc: 5, len, op: 1, hold: true, rt};
   if (Q.get('view')) { v = Q.get('view'); return {v, loc: +(Q.get('loc') || 5), len: (VIEWS.find(x => x[0] === v) || [0, 40])[1], op: 1, hold: false, rt}; }
-  hold = holdMain(nm);
-  if (hold != null) return {v, loc: (nm - hold) * 60, len, op: 1, hold: true, rt};
+  hold = holdView(nm);
+  if (hold) return {v: hold.v, loc: (nm - hold.from) * 60, len, op: 1, hold: true, rt};
   let p = ((rt % VIEW_CYCLE) + VIEW_CYCLE) % VIEW_CYCLE;
   for (const [name, d] of VIEWS) { if (p < d) { v = name; loc = p; len = d; break; } p -= d; }
   return {v, loc, len, op: Math.min(clamp01(loc / 0.5), clamp01((len - loc) / 0.5)), hold: false, rt};
@@ -1205,10 +1210,11 @@ function render(t, now){
   // BIG_AFTER minutes after the adhan only if there is no iqama time
   const BIG_BEFORE = 10, BIG_AFTER = 10, nb = document.querySelector('.nextbar');
   const bigEnd = k => (PT.iq && PT.iq[k] > PT[k]) ? PT.iq[k] : PT[k] + BIG_AFTER;
-  const big = keys.some(k => nowMin >= PT[k] - BIG_BEFORE && nowMin < bigEnd(k));
+  const onMain = render.view === 'main';                                  // the today screen keeps its own look: no big bar, no pop
+  const big = onMain && keys.some(k => nowMin >= PT[k] - BIG_BEFORE && nowMin < bigEnd(k));
   nb.classList.toggle('big', big);
   let pop = 1;                                                            // short "pop" when it grows or shrinks
-  for (const k of keys) for (const b of [PT[k] - BIG_BEFORE, bigEnd(k)]) {
+  if (onMain) for (const k of keys) for (const b of [PT[k] - BIG_BEFORE, bigEnd(k)]) {
     const d = (nowMin - b) * 60; if (d >= 0 && d < 0.7) pop = Math.min(pop, d / 0.7); }
   nb.style.transform = pop < 1 ? `scale(${.94 + .06*ease(pop)})` : '';
   nb.style.opacity = pop < 1 ? .35 + .65*pop : '';

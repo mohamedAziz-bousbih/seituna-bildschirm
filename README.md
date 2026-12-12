@@ -23,8 +23,10 @@ Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwa
 4. **Freitag:** Ab jeder Jumu'a-Zeit aus MAWAQIT zeigt der Bildschirm die Khutba-Ansicht: 45 Minuten bei der 1., 35 Minuten
    bei der 2. Khutba, aber immer spätestens 1 Minute vor dem Asr-Adhan zurück zum normalen Bildschirm. Alles steht still,
    Hinweise: kein Handy, keine Anrufe, nicht sprechen, nicht filmen. Dauer in `index.html` bei `KHUTBA_MIN`, Abstand zu Asr bei `KHUTBA_BEFORE_ASR`.
-5. **Rund um jeden Adhan** (10 Minuten vor dem Adhan bis zur Iqama – kein fester Timer, bei Fajr also 30 Minuten nach dem Adhan) wird der Countdown groß: Namen oben, Ziffern
-   groß darunter. Vorlauf in `index.html` bei `BIG_BEFORE` (`BIG_AFTER` gilt nur, wenn keine Iqama-Zeit da ist).
+5. **10 Minuten vor jedem Adhan** bleibt die Ansicht „Heute“ stehen: große Gebetszeiten, großer Countdown, Programm heute
+   (Vorlauf in `index.html` bei `BEFORE_ADHAN`). **Ab dem Adhan bis zur Iqama** (kein fester Timer, bei Fajr also 30 Minuten)
+   laufen Adhan- und Iqama-Bildschirm; darunter steht der Hauptbildschirm mit großem Countdown (`BIG_AFTER` gilt nur,
+   wenn keine Iqama-Zeit da ist).
 6. **Mitte – Gebetszeiten und Programm heute:** Erledigte Programmpunkte verschwinden. Der frei werdende Platz geht an
    die Gebetszeiten-Kacheln und den Countdown-Balken: an ruhigen Tagen zwei Reihen à drei große Kacheln (Zeiten 72 px)
    und ein zweizeiliger Balken (Countdown 74 px), mittel 58/62 px, an vollen Tagen wie bisher eine Reihe à sechs.
@@ -114,9 +116,10 @@ läuft und wie lange noch (ohne Zahlen).
 | Infos + Woche | 50 s | links die Info-Karten wie bisher (alle in 50 s, je 10 s), rechts die nächsten 6 Tage fest, unten die Gebetsleiste |
 | Spenden | 20 s | großer PayPal-QR-Code (Link von seituna-berlin.de), Sure al-Lail 17–18, unten die Gebetsleiste |
 
-**Der Hauptbildschirm bleibt stehen** (kein Wechsel, kein Balken) von 10 Min. vor jedem Adhan bis kurz nach der Iqama
-und freitags von 10 Min. vor der ersten Khutba bis nach der letzten. Adhan-, Iqama- und Khutba-Bildschirm laufen unverändert.
-Einstellungen in `index.html`: `const VIEWS` (Reihenfolge und Sekunden), `holdMain()` (wann der Hauptbildschirm bleibt).
+**Feste Ansichten** (kein Wechsel, kein Balken): in den 10 Min. vor jedem Adhan und vor der ersten Freitags-Khutba
+die Ansicht **„Heute“**; ab dem Adhan bis kurz nach der Iqama und freitags ab der ersten Khutba bis nach der letzten der
+**Hauptbildschirm** (meist unter dem Adhan-, Iqama- oder Khutba-Bildschirm). Diese laufen unverändert.
+Einstellungen in `index.html`: `const VIEWS` (Reihenfolge und Sekunden), `holdView()` (wann welche Ansicht stehen bleibt).
 Der PayPal-Link steht im QR-Code in `#don` (`index.html`); die Bearbeiten-Seite ändert ihn nicht.
 
 ## Programm und Info-Karten ändern – die Bearbeiten-Seite
