@@ -93,6 +93,12 @@ Eine Kiosk-Browser-App (z. B. Fully Kiosk Browser) installieren, als Startseite 
 eintragen, „beim Einschalten starten“ und „Bildschirm anlassen“ aktivieren. Mehr ist nicht nötig: Zeiten und neue
 Versionen kommen von selbst.
 
+**Ältere Boxen** (z. B. die MAWAQIT-Box mit *Android System WebView 80*, das sich dort nicht aktualisieren lässt):
+die Seite ist darauf eingestellt. Sie verzichtet auf die Kurzschreibweise `inset` und ersetzt den Abstand `gap`
+in Flex-Boxen, den solche Browser nicht kennen, durch gleich große Ränder (`fixGaps()` in `index.html`,
+nur dort aktiv, wo der Browser `gap` nicht kann). Getestet mit einem echten Chromium 80. Wer neue Teile baut:
+kein `inset`, kein `aspect-ratio`, keine `:is()`/`:has()`-Selektoren – die kennt Version 80 nicht.
+
 ## Wenn es einmal nicht klappt
 
 - Ist MAWAQIT kurz nicht erreichbar, gibt es nur eine Warnung im Lauf, eine Stunde später wird es erneut versucht.

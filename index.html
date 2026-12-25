@@ -81,7 +81,7 @@ body{font-family:var(--lat);color:var(--ink);-webkit-font-smoothing:antialiased}
 
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1920px;height:1080px;overflow:hidden;
   background:radial-gradient(1400px 700px at 50% -10%, #E6EED3 0%, var(--sage-l) 45%, #CBDCA6 100%)}
-#pattern{position:absolute;inset:0;opacity:.11;pointer-events:none}
+#pattern{position:absolute;top:0;right:0;bottom:0;left:0;opacity:.11;pointer-events:none}
 
 /* ---------- header ---------- */
 header{position:absolute;left:20px;right:20px;top:0;height:126px;display:flex;align-items:center;justify-content:space-between}
@@ -103,7 +103,7 @@ header .logoR{height:80px;width:auto}
 
 /* ---------- left: spotlight ---------- */
 .spot{position:absolute;left:0;right:0;top:66px;bottom:58px}
-.card{position:absolute;inset:0;padding:30px 34px 20px;display:flex;flex-direction:column}
+.card{position:absolute;top:0;right:0;bottom:0;left:0;padding:30px 34px 20px;display:flex;flex-direction:column}
 .card[dir=rtl]{text-align:right}
 .icon{width:92px;height:92px;border-radius:26px;background:var(--olive);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(103,145,36,.35)}
 .card[dir=rtl] .icon{margin-left:auto}
@@ -148,7 +148,7 @@ header .logoR{height:80px;width:auto}
 .progress i b{position:absolute;left:0;top:0;bottom:0;background:var(--olive);border-radius:6px}
 
 /* ---------- middle: today ---------- */
-.mwrap{position:absolute;inset:0;padding:20px 24px 22px}
+.mwrap{position:absolute;top:0;right:0;bottom:0;left:0;padding:20px 24px 22px}
 .dayhead{display:flex;justify-content:space-between;align-items:center;height:56px}
 .dayhead .de{font-size:38px;font-weight:850;letter-spacing:.5px}
 .dayhead .de small{font-size:24px;font-weight:700;color:var(--gold-l);letter-spacing:2px;text-transform:uppercase;margin-right:12px;vertical-align:middle}
@@ -272,9 +272,9 @@ header .logoR{height:80px;width:auto}
 .strip span{flex:1;border-radius:12px;background:var(--sage-xl);color:var(--g7);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .strip span.on{background:var(--g8);color:#fff}
 
-#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60}
+#fade{position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:60}
 /* Friday khutba: calm full screen, nothing moves */
-#khutba{position:absolute;inset:0;z-index:30;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
+#khutba{position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
   background:radial-gradient(1300px 720px at 50% 0%,#0E5A34 0%,#00472A 55%,#00331E 100%);color:#FAFBF4}
 #khutba.on{display:flex}
 /* khutba screen: use the whole screen – everything larger, nothing else changed */
@@ -294,11 +294,11 @@ header .logoR{height:80px;width:auto}
 #khutba .kh-sign .ar{font-size:40px;text-align:center;white-space:nowrap}
 #khutba .kh-sign .de{font-size:26px;text-align:center;white-space:nowrap}
 /* adhan screen: the first ADHAN_SCREEN minutes after each adhan */
-#adhan{position:absolute;inset:0;z-index:31;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
+#adhan{position:absolute;top:0;right:0;bottom:0;left:0;z-index:31;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
   background:radial-gradient(1300px 720px at 50% 0%,#0E5A34 0%,#00472A 55%,#00331E 100%);color:#FAFBF4}
 #adhan.on{display:flex}
 /* full-screen iqama countdown (like MAWAQIT): from the end of the adhan screen until the iqama */
-#iqcd{position:absolute;inset:0;z-index:32;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
+#iqcd{position:absolute;top:0;right:0;bottom:0;left:0;z-index:32;display:none;opacity:0;flex-direction:column;align-items:center;justify-content:center;padding:30px 90px;
   background:radial-gradient(1300px 720px at 50% 0%,#0E5A34 0%,#00472A 55%,#00331E 100%);color:#FAFBF4}
 #iqcd.on{display:flex}
 #iqcd .ad-top{position:absolute;top:30px;left:90px;right:90px;width:auto}
@@ -669,6 +669,39 @@ const PRAYERS = [ // name, German, iqama offset (min)
 
 /* ===================== TIMING ===================== */
 const Q = new URLSearchParams(location.search);
+
+/* Older TV browser engines (Android WebView before version 84 – the MAWAQIT box has 80) ignore `gap` inside
+   flex boxes, so the items stick together. There every flex box with a gap gets the same space as a margin
+   on its items instead (all our gap boxes are single-line). Newer engines have FLEX_GAP and skip all of this. */
+const FLEX_GAP = (() => { const d = document.createElement('div');
+  d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+  d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div'));
+  document.documentElement.appendChild(d); const ok = d.scrollHeight === 1; d.remove(); return ok; })();
+const gapDone = new Set(), GAP_END = {marginLeft:'marginRight', marginRight:'marginLeft', marginTop:'marginBottom', marginBottom:'marginTop'};
+function fixGaps(root){
+  if (FLEX_GAP) return;
+  root = root || document.body;
+  for (const el of [...gapDone]) if (!el.isConnected || root.contains(el)) { el.gapSides.forEach(k => el.style[k] = ''); gapDone.delete(el); }   // undo the old spaces
+  const todo = [];                                                     // read everything first, then write (one layout)
+  for (const e of [root, ...root.querySelectorAll('*')]) {
+    const s = getComputedStyle(e); if (s.display !== 'flex' && s.display !== 'inline-flex') continue;
+    const col = s.flexDirection.indexOf('column') === 0, rev = s.flexDirection.indexOf('reverse') > 0;
+    const g = parseFloat(col ? s.rowGap : s.columnGap) || 0; if (!g) continue;
+    const start = col ? (rev ? 'marginBottom' : 'marginTop') : ((s.direction === 'rtl') !== rev ? 'marginRight' : 'marginLeft');
+    const items = [];                                                  // the flex items in order: elements and bits of text
+    for (const c of e.childNodes) {
+      if (c.nodeType === 3) { if (c.textContent.trim() && !(items.length && items[items.length - 1].nodeType === 3)) items.push(c); continue; }
+      if (c.nodeType !== 1) continue;
+      const cs = getComputedStyle(c); if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') continue;
+      items.push(c);
+    }
+    for (let i = 1; i < items.length; i++) {                           // the space goes in front of an element, or behind one before text
+      const [el, side] = items[i].nodeType === 1 ? [items[i], start] : [items[i - 1], GAP_END[start]];
+      if (el.nodeType === 1) todo.push([el, side, (parseFloat(getComputedStyle(el)[side]) || 0) + g]);
+    }
+  }
+  for (const [c, side, px] of todo) { c.style[side] = px + 'px'; (c.gapSides = c.gapSides || []).includes(side) || c.gapSides.push(side); gapDone.add(c); }
+}
 const RENDER = Q.has('render');
 const DURATION = 54;                       // video length (s)
 const SIM_START = Q.get('sim') ? new Date(Q.get('sim')) : new Date(2026,10,21,16,24,10); // Samstag 21.11.2026, 16:24:10
@@ -936,6 +969,7 @@ function build(now){
     `<div class="card${c.cls ? ' ' + c.cls : ''}" dir="${c.dir}" data-i="${i}"><div class="icon">${ICONS[c.icon]}</div>${c.kicker?`<div class="kicker">${c.kicker}</div>`:''}<div class="ctitle">${c.title}</div><ul class="cbody">${c.body.map(b=>b.startsWith('<')?b:`<li>${b}</li>`).join('')}</ul>
      ${(c.qr || c.lab || c.phone || c.scan) ? `<div class="contact${c.phone ? '' : ' nophone'}">${c.qr ? `<div class="qr">${c.qr}</div>` : ''}<div class="ctext">${c.lab ? `<div class="lab">${c.lab}</div>` : ''}${c.phone ? `<div class="phone num">${c.phone}</div>` : ''}${c.scan ? `<div class="scan">${c.scan}</div>` : ''}</div></div>` : ''}</div>`).join('');
   document.getElementById('prog').innerHTML = INFOS.map(()=>'<i><b></b></i>').join('');
+  fixGaps();                                                          // old engines: spaces in flex boxes (before anything is measured)
   document.querySelectorAll('#spot .card').forEach(card => {          // long card texts: shrink until they fit
     const body = card.querySelector('.cbody'), one = [...card.querySelectorAll('.cbody .q')];
     if (one.length) {                                                   // one-line questions: same size, small enough for the widest
@@ -984,6 +1018,7 @@ function buildWeek(){                                   // the 6 days after toda
   const rowB = busy.length ? `<div class="wrow top">${busy.map(x => cell(x, 'busy')).join('')}</div>` : '';
   const rowQ = quiet.length ? `<div class="wrow bot${busy.length ? '' : ' only'}">${quiet.map(x => cell(x, 'quiet')).join('')}</div>` : '';
   inner.innerHTML = days[0].items.length < BUSY ? rowQ + rowB : rowB + rowQ;
+  fixGaps(inner);
   // each day on its own: the biggest size that fits; descriptions only if they still fit well.
   // Measured with the box's own scroll size: older TV browsers report wrong positions inside a zoomed element.
   inner.querySelectorAll('.wcell').forEach(c => {
@@ -1013,6 +1048,7 @@ function applyView(t, now){
     document.body.classList.add('v-' + c.v);
     render.view = c.v; render.switchAt = c.rt;
     render.sig = null; render.psSig = null;              // the middle column fits itself again; nothing else is rebuilt
+    fixGaps();
     if (c.v === 'main') OFFS = null;                     // the week column is measured again now that it is visible
     const ic = document.getElementById('donIcon'); if (!ic.innerHTML) ic.innerHTML = ICONS.heart;
     if (c.v === 'wi2') buildWeek();
@@ -1253,7 +1289,7 @@ function render(t, now){
     // (measured with the normal countdown bar, so the tiles do not jump when the big countdown starts)
     const setLvl = g => { for (const e of [pr, nb]) { e.classList.remove('g2','g3'); if (g) e.classList.add(g); } };
     box.classList.remove('dense','tight','min'); setLvl('');
-    const over = () => box.getBoundingClientRect().bottom > wrap.getBoundingClientRect().bottom - 30;   // keep ~8 px air above the card edge
+    const over = () => { fixGaps(wrap); return box.getBoundingClientRect().bottom > wrap.getBoundingClientRect().bottom - 30; };   // keep ~8 px air above the card edge
     const wasBig = nb.classList.contains('big'); if (wasBig) nb.classList.remove('big');
     let lvl = '';
     const todayV = document.body.classList.contains('v-today'); box.style.zoom = '';
