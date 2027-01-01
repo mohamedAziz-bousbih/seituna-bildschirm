@@ -777,14 +777,11 @@ function prayerTimes(date){
   return o;
 }
 const PNAME = k => (k === 'dhuhr' && PT.jumua && PT.jumua.length) ? ['الجمعة','Jumu’a'] : PRAYERS.find(p => p[0] === k).slice(1,3);
-// The note under the countdown shows only the source. A warning appears only if something is really wrong:
-// the MAWAQIT copy is normally saved at least once a day, so older than STALE_DAYS means the update has stopped.
-const STALE_DAYS = 2;
+// The note under the countdown shows only the source. There is no "copy too old" warning any more: since 1 Jan 2027
+// the hourly MAWAQIT job is switched off (MAWAQIT scrambles its pages), so prayer-times.json is kept by hand and
+// its date says nothing about whether the times are right. The file holds the whole year.
 function sourceNote(){
   if (PT.src === 'mawaqit') {
-    const d = MQ.fetchedAt ? new Date(MQ.fetchedAt) : null;
-    const age = d && !isNaN(d) ? (Date.now() - d) / 864e5 : 0;
-    if (age >= STALE_DAYS) return {warn:true, text:'⚠ MAWAQIT seit ' + Math.floor(age) + ' Tagen nicht erreicht'};
     return {text: MQ_STATE === 'live' ? 'Gebetszeiten: MAWAQIT' : 'Gebetszeiten: MAWAQIT (gespeichert, offline)'};
   }
   return {text: PT.src === 'sample' ? 'Beispielzeiten im Entwurf · später live aus MAWAQIT' : 'Gebetszeiten berechnet – MAWAQIT-Daten nicht erreichbar'};

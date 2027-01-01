@@ -3,6 +3,13 @@
 Die Seite `index.html` zeigt Infos, das heutige Programm mit Gebetszeiten und das Wochenprogramm.
 Die Gebetszeiten kommen von der MAWAQIT-Seite der Moschee, ohne dass jemand etwas eintippt.
 
+> **Stand 1. Januar 2027: der stündliche MAWAQIT-Abruf ist ausgeschaltet.** MAWAQIT verschlüsselt seit diesem Tag
+> auch die Mobilseite, das Skript findet keine lesbaren Daten mehr (jede Stunde eine Fehler-E-Mail). Der Workflow
+> „MAWAQIT-Gebetszeiten holen“ ist deshalb in GitHub unter *Actions* deaktiviert, der cron-job.org-Auftrag pausiert.
+> `prayer-times.json` enthält den ganzen Jahreskalender und bleibt gültig; Änderungen (Iqama, Jumu'a) werden
+> jetzt von Hand in dieser Datei eingetragen. Die Warnung „MAWAQIT seit … Tagen nicht erreicht“ ist entfernt.
+> Wieder einschalten: *Actions → MAWAQIT-Gebetszeiten holen → Enable workflow* (erst wenn das Skript wieder Daten findet).
+
 ## So funktioniert es
 
 1. **Einmal pro Stunde** (Minute 5) startet GitHub das Skript `fetch_mawaqit.py`. Es liest die öffentliche MAWAQIT-Seite der Moschee
